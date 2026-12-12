@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATA IPL 2027 Mini-Auction — Sports Decision-Support Simulator | Gopi Vikram</title>
+  <!-- Tailwind CSS CDN with offline fallback styles below -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 1.15rem;
+      width: 1.15rem;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1e293b;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 1.15rem;
+      width: 1.15rem;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseBid {
+      0% { transform: scale(0.98); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-bid-round {
+      animation: pulseBid 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Executive Header -->
+  <header class="bg-slate-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold tracking-wide text-amber-400 mb-3">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            TATA IPL 2027 MINI-AUCTION &bull; SPORTS DECISION-SUPPORT SIMULATOR
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            League Purse, Roster Constraints &amp; Bid Scenario Simulator
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl">
+            Built by <span class="text-white font-semibold">Gopi Vikram</span> &mdash; Stress-test franchise purse limits, overseas caps, and squad trade-offs.
+          </p>
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="px-2.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/70 text-emerald-300 font-semibold" title="Official BCCI pre-auction register (25 Nov 2026) and iplt20.com 2027 auction list">
+              Official Data: BCCI Register &amp; IPL 2027 Pool
+            </span>
+            <span class="px-2.5 py-0.5 rounded bg-amber-950/90 border border-amber-700/70 text-amber-300 font-semibold" title="Scenario outputs use deterministic analyst heuristics, not official team plans">
+              Scores: Analyst Index &amp; Model Outputs
+            </span>
+          </div>
+        </div>
+
+        <!-- Cap Context Pill -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:min-w-[260px]" title="₹130.00 Cr auction purse budget sits inside the ₹157.00 Cr 2027 total salary cap (inclusive of incremental performance pay & match fees).">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">2027 Auction Purse Budget</div>
+          <div class="mt-1 flex items-baseline gap-2 tabular-nums">
+            <span class="font-mono text-2xl font-bold text-white">₹130.00 Cr</span>
+            <span class="text-xs text-slate-400">/ franchise</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-slate-400">
+            Part of <span class="text-slate-200 font-semibold">₹157.00 Cr</span> 2027 Total Salary Cap &bull; <span class="underline decoration-dotted cursor-help">Hover for breakdown</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- League-Wide Official Snapshot Strip -->
+      <div id="leagueKpiStrip" class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums"></div>
+    </div>
+  </header>
+
+  <!-- Sticky Module Navigation Bar -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 py-2.5 overflow-x-auto no-scrollbar text-xs font-semibold">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <a href="#intelligenceHubSection" data-nav-section="intelligenceHubSection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white whitespace-nowrap transition">1. Purse &amp; Leverage</a>
+        <a href="#simulatorSection" data-nav-section="simulatorSection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition">2. Bid Planner &amp; Buy Engine</a>
+        <a href="#warHeatmapSection" data-nav-section="warHeatmapSection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition">3. Bidding Scenario &amp; Pressure</a>
+        <a href="#gmChallengeSection" data-nav-section="gmChallengeSection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition">4. GM Challenge</a>
+        <a href="#debateShareSection" data-nav-section="debateShareSection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition">5. Trade-Offs &amp; Share Card</a>
+        <a href="#methodologySection" data-nav-section="methodologySection" class="nav-tab-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap transition">6. Methodology &amp; Sources</a>
+      </div>
+      <div class="hidden xl:flex items-center gap-2 text-[11px] text-slate-500 whitespace-nowrap">
+        <span>Focus:</span>
+        <span id="navActiveViewBadge" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Purse &amp; Leverage</span>
+        <span>&bull; Active Team:</span>
+        <span id="navActiveTeamBadge" class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-mono font-bold">LSG</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- MODULE 1: PURSE LEVERAGE BENCHMARKS, LEAGUE INSIGHTS & 10-FRANCHISE COMPARISON -->
+    <section id="intelligenceHubSection" class="space-y-6 transition-all duration-200">
+
+      <!-- Purse Leverage Index & Rule-Based Insights Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left 7 Cols: Purse Leverage Index KPIs -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span id="aggressionKicker" class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Analyst Index (0–100 Heuristic)</span>
+                <h2 id="aggressionSubHeading" class="text-lg font-bold text-slate-900">Franchise Purse Leverage &amp; Roster Headroom</h2>
+                <p id="aggressionContextSub" class="text-xs text-slate-500 mt-0.5">Click any card to inspect that franchise.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-help" title="Weighted heuristic: 35% Remaining Purse, 30% Max Single Bid Headroom, 20% Avg Purse/Slot, 15% Overseas Slot Flexibility">
+                Analyst Index Formula &#9432;
+              </span>
+            </div>
+
+            <div id="aggressionHighlightGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 tabular-nums">
+              <!-- Populated dynamically: Highest Leverage, Tightest Cap, Broadest Vacancy -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span class="cursor-help" title="Heuristic composite index comparing spending room & slot flexibility (not an official IPL metric).">Analyst-defined composite index &#9432;</span>
+            <span id="activeTeamAggressionTag" class="font-mono font-bold text-slate-900">LSG Analyst Index: 96 / 100</span>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Rule-Based League Insights -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">Key League Takeaways</h2>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 cursor-help" title="Generated deterministically from official BCCI purse registers and the ₹0.30 Cr/slot reserve assumption.">MODEL SUMMARY &#9432;</span>
+            </div>
+            <ul id="aiLeagueInsightsList" class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Franchise League Comparison Matrix & Visual Chart -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 id="matrixSubHeading" class="text-lg sm:text-xl font-bold text-slate-900">All 10 Franchises &mdash; Purse, Headroom &amp; Strategy Archetypes</h2>
+            <p id="matrixContextSub" class="text-xs text-slate-500 mt-0.5">
+              Select any franchise row or chart bar to simulate bids below.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="sortMetricSelect" class="text-xs font-semibold text-slate-600">Sort by:</label>
+            <select id="sortMetricSelect" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="purse">Remaining Purse (High &rarr; Low)</option>
+              <option value="aggression">Analyst Leverage Index (High &rarr; Low)</option>
+              <option value="maxBid">Modelled Max Affordable Bid (High &rarr; Low)</option>
+              <option value="avgSlot">Avg Purse / Open Slot (High &rarr; Low)</option>
+              <option value="openSlots">Open Slots (Most &rarr; Least)</option>
+              <option value="openOS">Open Overseas Slots (Most &rarr; Least)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12">
+          <!-- Left 7 Cols: Sortable Franchise Table -->
+          <div class="xl:col-span-7 overflow-x-auto border-b xl:border-b-0 xl:border-r border-slate-200">
+            <table class="w-full text-left border-collapse tabular-nums">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-3.5">Franchise &amp; Strategy Archetype</th>
+                  <th class="py-3 px-2.5 text-right">Purse</th>
+                  <th class="py-3 px-2.5 text-center">Slots (IND/OS)</th>
+                  <th class="py-3 px-2.5 text-right">Avg/Slot</th>
+                  <th class="py-3 px-2.5 text-right cursor-help" title="Purse minus (Open Slots - 1) × ₹0.30 Cr reserve assumption">Max Headroom &#9432;</th>
+                  <th class="py-3 px-3 text-center cursor-help" title="Analyst Leverage Index (0–100 heuristic)">Analyst Index &#9432;</th>
+                </tr>
+              </thead>
+              <tbody id="franchiseTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Right 5 Cols: Custom SVG Bidding Power & Headroom Chart -->
+          <div class="xl:col-span-5 p-5 sm:p-6 bg-slate-50/60 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-bold text-slate-800">Purse vs. Modelled Single-Slot Headroom</h3>
+                <span class="text-[11px] font-medium text-slate-500">Click bar to select</span>
+              </div>
+              <div class="flex items-center gap-4 text-[11px] text-slate-600 mb-3">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-sm bg-slate-800 inline-block"></span> Total Remaining Purse
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Modelled Max Single Bid
+                </span>
+              </div>
+              <div id="leagueSvgContainer" class="w-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: ILLUSTRATIVE AUCTION WAR SIMULATOR & COMPETITION PRESSURE HEATMAP -->
+    <section id="warHeatmapSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all duration-200">
+      <!-- Left 6 Cols: Illustrative Bidding-War Scenario Simulator -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Illustrative Scenario Simulation</span>
+          <h2 id="warSubHeading" class="text-lg font-bold text-slate-900 mt-0.5">Rival Bidding Escalation Simulator</h2>
+          <p id="warContextSub" class="text-xs text-slate-500 mt-0.5">
+            Deterministic paddle escalation based on rival open slots, role preference, and modelled purse headroom (not an auction forecast).
+          </p>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="warTeamSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Your Franchise</label>
+                <select id="warTeamSelect" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              </div>
+              <div>
+                <label for="warPlayerSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Player (Official List)</label>
+                <select id="warPlayerSelect" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-700">Your Walk-Away Ceiling Bid</span>
+                <span id="warCeilingDisplay" class="font-mono font-extrabold text-amber-600">₹10.00 Cr</span>
+              </div>
+              <input id="warCeilingSlider" type="range" min="0.50" max="25.00" step="0.25" value="10.00" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                <span>Reserve: ₹0.50 Cr</span>
+                <span id="warTeamMaxHint">Your Modelled Headroom: ₹45.35 Cr</span>
+              </div>
+            </div>
+
+            <button id="runWarSimBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+              <span>Simulate Bidding Escalation</span>
+              <span class="text-amber-400">&rarr;</span>
+            </button>
+          </div>
+
+          <!-- Round-by-Round Progression Feed -->
+          <div class="bg-slate-950 text-white rounded-2xl p-4 space-y-2.5 border border-slate-800 mt-4">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+              <span class="font-bold uppercase tracking-wider text-amber-400">Scenario Round Progression</span>
+              <span id="warRivalsCountLabel">Rivals Selected by Role + Headroom</span>
+            </div>
+            <div id="warRoundsContainer" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+              <!-- Animated rounds injected dynamically -->
+            </div>
+            <div id="warResultBanner" class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-400">Scenario Outcome:</span>
+              <span id="warWinnerLabel" class="text-emerald-400 font-mono">Click Simulate to run scenario</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 6 Cols: Competition Pressure Index Heatmap -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Deterministic Role Demand Matrix</span>
+            <h2 id="heatmapSubHeading" class="text-lg font-bold text-slate-900 mt-0.5">Competition Pressure Index (0–100)</h2>
+            <p id="heatmapContextSub" class="text-xs text-slate-500 mt-0.5">
+              Heuristic pressure score combining Purse Leverage, role archetype fit &amp; open slot urgency (not calibrated probability).
+            </p>
+          </div>
+          <div>
+            <label for="heatmapRoleSelect" class="sr-only">Select Role Archetype</label>
+            <select id="heatmapRoleSelect" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="os_allrounder">Overseas All-Rounder</option>
+              <option value="os_bowler">Overseas Fast Bowler</option>
+              <option value="ind_bowler">Indian Fast Bowler</option>
+              <option value="ind_allrounder">Indian All-Rounder</option>
+              <option value="os_batter">Overseas Top/Middle Batter</option>
+              <option value="ind_batter">Indian Batter / WK</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+            <span class="text-slate-500">Pressure Scale:</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Low (&lt;45)</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Moderate (45–69)</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">High Pressure (70+)</span>
+            </div>
+          </div>
+
+          <div id="biddingHeatmapGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 tabular-nums">
+            <!-- 10 Franchise Heatmap Cells rendered dynamically -->
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            Franchises with 0 eligible Indian/Overseas slots for the selected role automatically score <span class="font-mono font-bold text-slate-700">0 (Slot-Capped)</span>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: PRIORITY BID PLANNER & PLAYER ACQUISITION ENGINE -->
+    <section id="simulatorSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span id="plannerKicker" class="text-xs font-bold uppercase tracking-wider text-amber-600">Module 02 &bull; Bid Planner &amp; Buy Engine</span>
+          <h2 id="plannerSubHeading" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">LSG Priority Bid Allocation &amp; Player Fit Check</h2>
+          <p id="activeTeamHeadline" class="text-xs text-slate-500 mt-0.5">Lucknow Super Giants (LSG) &mdash; ₹47.45 Cr Purse</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="resetTeamBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 transition">
+            Reset Bids
+          </button>
+          <button id="copySnapshotBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            Copy Summary
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Franchise Selector Grid + Strategy Archetype Banner -->
+        <div class="space-y-4">
+          <div id="franchisePillsGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+
+          <!-- Modelled Strategy Archetype Banner -->
+          <div id="strategyAlignmentBanner" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div id="activeTeamCrestLarge" class="shrink-0"></div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="teamPhilosophyBadge" class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-400 text-xs font-extrabold tracking-wide">
+                    High-Impact Marquee Targeting
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-500 cursor-help" title="Analyst-defined strategy archetype based on recent auction behavior">Strategy Archetype &#9432;</span>
+                </div>
+                <p id="teamStrategicRecText" class="text-xs text-slate-600 mt-1">
+                  Strategic alignment guidance based on current bid distribution.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 shrink-0 tabular-nums border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-200">
+              <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-center cursor-help" title="Deterministic heuristic combining plan alignment and purse leverage">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Model Score</div>
+                <div id="strategyFitScoreVal" class="font-mono text-base font-extrabold text-slate-900">88 / 100</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-center cursor-help" title="Heuristic alignment between your current bids and the team's archetype">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Archetype Fit</div>
+                <div id="scenarioAlignmentVal" class="font-mono text-base font-extrabold text-emerald-700">92%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- "Should We Buy?" Player Acquisition Engine -->
+        <div class="bg-slate-950 text-white rounded-2xl p-5 border border-slate-800 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Rule-Based Acquisition Evaluator</span>
+              <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Should We Buy? &mdash; Player Fit &amp; Ceiling Stress-Test</h3>
+            </div>
+            <span id="acqVerdictBadge" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wider uppercase border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 self-start lg:self-auto">
+              GO ALL IN
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-6">
+              <label for="acqPlayerSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Evaluate Official Entrant</label>
+              <select id="acqPlayerSelect" class="w-full text-xs sm:text-sm font-semibold bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+            <div class="lg:col-span-6">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-300">Assumed Winning Bid: <span id="acqScenarioBidDisplay" class="font-mono text-amber-400 font-extrabold">₹10.00 Cr</span></span>
+                <span id="acqRangeReference" class="text-[11px] text-slate-400">(Official Reserve: ₹2.00 Cr)</span>
+              </div>
+              <input id="acqAssumedPriceSlider" type="range" min="2.00" max="25.00" step="0.25" value="10.00" class="w-full" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Official Reserve</div>
+              <div id="acqOfficialReserve" class="font-mono text-base sm:text-lg font-extrabold text-white mt-1">₹2.00 Cr</div>
+              <div id="acqEstRangeSub" class="text-[10px] text-slate-400 mt-0.5">Form Est.: ₹8.50–₹13.00 Cr</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Purse Impact % (at Assumed Bid)</div>
+              <div id="acqPurseImpact" class="font-mono text-base sm:text-lg font-extrabold text-amber-400 mt-1">21.1%</div>
+              <div id="acqPurseImpactSub" class="text-[10px] text-slate-400 mt-0.5">of ₹47.45 Cr purse</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 cursor-help" title="Heuristic score (0–100) based on role match, headroom ratio, and purse impact">
+              <div class="text-[11px] text-slate-400">Model Fit Score</div>
+              <div id="acqSquadFit" class="font-mono text-base sm:text-lg font-extrabold text-emerald-400 mt-1">90 / 100</div>
+              <div id="acqFitSub" class="text-[10px] text-slate-400 mt-0.5">Role + Headroom Rule</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Model Risk Tag</div>
+              <div id="acqRiskRating" class="font-mono text-base sm:text-lg font-extrabold text-emerald-400 mt-1">LOW RISK</div>
+              <div id="acqSlotStatusSub" class="text-[10px] text-slate-400 mt-0.5">3 OS slots open</div>
+            </div>
+
+            <div class="col-span-2 lg:col-span-1 bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+              <div class="text-[11px] text-slate-400">Planner Action</div>
+              <button id="applyAcqToSlot1Btn" type="button" class="mt-1.5 w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                Load to Slot #1
+              </button>
+            </div>
+          </div>
+
+          <details class="bg-slate-900/60 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 group">
+            <summary class="cursor-pointer font-semibold text-amber-400 select-none flex items-center justify-between">
+              <span>View Model Rationale &amp; Current T20 Form Context</span>
+              <span class="text-[11px] text-slate-400 group-open:hidden">Expand +</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-slate-800 space-y-1.5 leading-relaxed">
+              <div><strong class="text-slate-200">Rule Rationale:</strong> <span id="acqJustificationText">Rule-based evaluation text.</span></div>
+              <div class="text-slate-400"><strong class="text-sky-300">Form Context:</strong> <span id="acqFormNoteText">Current T20 form and role utility context.</span></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- OFFICIAL IPL 2027 TO-BE-AUCTIONED POOL SANDBOX -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Official TATA IPL 2027 Player Pool (<span id="poolFilteredCount" class="text-amber-700">47</span>)
+              </h3>
+              <span class="text-[11px] text-slate-500 cursor-help" title="Hover any player card to inspect current T20 form & unsold risk notes. Click to assign into active priority slot.">&bull; Hover cards for form notes &#9432;</span>
+              <a href="https://www.iplt20.com/auction/2027/to-be-auctioned" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 underline">
+                Official List &nearr;
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-600">Assign click to:</span>
+              <div id="targetSlotSelector" class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5 text-xs font-semibold">
+                <button type="button" data-slot-target="0" class="slot-target-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white">Priority #1</button>
+                <button type="button" data-slot-target="1" class="slot-target-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">Priority #2</button>
+                <button type="button" data-slot-target="2" class="slot-target-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">Priority #3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="relative flex-1 max-w-md">
+              <input id="poolSearchInput" type="text" placeholder="Search player, country, set (BA1, FA1), or role..."
+                class="w-full text-xs bg-white border border-slate-300 rounded-xl pl-3 pr-8 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button id="clearPoolSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 px-1">
+                &times;
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <button type="button" data-role-filter="ALL" class="pool-role-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition">All Roles</button>
+              <button type="button" data-role-filter="All-Rounder" class="pool-role-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">All-Rounders</button>
+              <button type="button" data-role-filter="Batter" class="pool-role-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Batters</button>
+              <button type="button" data-role-filter="Bowler" class="pool-role-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Bowlers</button>
+              <button type="button" data-role-filter="Wicketkeeper" class="pool-role-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">WK</button>
+              <span class="text-slate-300 mx-0.5">|</span>
+              <button type="button" data-origin-filter="ALL" class="pool-origin-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition">All</button>
+              <button type="button" data-origin-filter="OS" class="pool-origin-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">OS</button>
+              <button type="button" data-origin-filter="IND" class="pool-origin-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">IND</button>
+            </div>
+          </div>
+
+          <div id="samplePoolGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Multi-Slot Bid Planner Header & Controls -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 id="priorityPlannerSubHeading" class="text-base font-bold text-slate-900">
+                Priority Auction Slots Planner &mdash; LSG (<span id="activeSlotCountLabel">2</span> of <span id="maxConfigurableSlotsLabel">3</span> Active Priority Bids)
+              </h3>
+              <p id="priorityPlannerContextSub" class="text-xs text-slate-500 cursor-help" title="Sliders enforce a conservative ₹0.30 Cr minimum reserve for each remaining unfilled slot.">
+                Adjust bids in ₹0.25 Cr steps (₹0.30 Cr/slot reserve guardrail enforced).
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="addSlotBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-bold transition">
+                + Add Priority Slot
+              </button>
+              <button id="removeSlotBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold transition">
+                &minus; Remove Slot
+              </button>
+            </div>
+          </div>
+
+          <div id="prioritySlotsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Post-Bid Purse & Depth Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="text-[11px] font-semibold text-slate-500">Post-Bid Purse</div>
+                <div id="kpiPostPurse" class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">₹30.95 Cr</div>
+                <div id="kpiSpentSub" class="text-[10px] text-slate-500 mt-0.5">Committed: ₹16.50 Cr</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="text-[11px] font-semibold text-slate-500">Unfilled Slots</div>
+                <div id="kpiUnfilledSlots" class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">5 Slots</div>
+                <div id="kpiUnfilledSplit" class="text-[10px] text-slate-500 mt-0.5">3 IND / 2 OS left</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="text-[11px] font-semibold text-slate-500">Post-Bid Avg/Slot</div>
+                <div id="kpiPostAvgSlot" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">₹6.19 Cr</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Depth cushion</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="text-[11px] font-semibold text-slate-500">P1 Bid Rank</div>
+                <div id="kpiBiddingRank" class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">#1 of 10</div>
+                <div id="kpiOutbidCountSub" class="text-[10px] text-slate-500 mt-0.5">0 rivals higher max bid</div>
+              </div>
+            </div>
+
+            <div id="depthVerdictCard" class="rounded-2xl border p-4 sm:p-5 space-y-2 bg-emerald-50/70 border-emerald-200">
+              <div class="flex items-center justify-between gap-2">
+                <span id="depthStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Balanced</span>
+                <span id="purseUtilizationPct" class="font-mono text-xs font-bold text-slate-700">34.8% of Purse</span>
+              </div>
+              <p id="depthVerdictText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+              <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden">
+                <div id="purseUtilizationBar" class="h-full rounded-full transition-all duration-200 bg-emerald-600" style="width: 34.8%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Rivals Above Priority #1 Bid</h4>
+                <span id="p1ReferencePill" class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-amber-400">₹10.00 Cr</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Franchises whose modelled single-player headroom exceeds your Priority #1 bid:</p>
+              <div id="outbidRivalsList" class="flex flex-wrap gap-2 mt-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: GENERAL MANAGER CHALLENGE MODE -->
+    <section id="gmChallengeSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-950 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+            Interactive Constraint Game
+          </span>
+          <h2 id="gmSubHeading" class="text-lg sm:text-xl font-bold text-white mt-1">General Manager Squad-Building Challenge</h2>
+          <p id="gmContextSub" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Draft a full auction class under verified purse &amp; slot rules. Challenge Score (0–100) reflects checklist compliance and reserve efficiency.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="gmMissionSelect" class="text-xs font-semibold text-slate-300">Scenario Brief:</label>
+          <select id="gmMissionSelect" class="text-xs sm:text-sm font-bold bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="CSK">CSK Mission: ₹28.05 Cr | 6 Slots</option>
+            <option value="RCB">RCB Mission: ₹14.15 Cr | 5 Slots</option>
+            <option value="LSG">LSG Mission: ₹47.45 Cr | 7 Slots</option>
+            <option value="GT">GT Mission: ₹8.75 Cr | 3 Slots</option>
+          </select>
+          <button id="gmClearDraftBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+            Clear Draft
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 5 Cols: Mission Brief, Rules Checklist & Challenge Score -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="gmMissionBriefCard" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3"></div>
+
+          <!-- Challenge Score Meter -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 tabular-nums">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Model Challenge Score</div>
+                <div id="gmScoreBadge" class="text-xs font-semibold text-amber-400 mt-0.5">In Progress &mdash; Add players from official list</div>
+              </div>
+              <div id="gmSuccessScore" class="font-mono text-3xl font-extrabold text-amber-400">0<span class="text-base text-slate-400">/100</span></div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="gmScoreBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Scoring breakdown: Up to 80 pts across 5 roster checklist constraints + up to 20 pts for post-draft purse buffer efficiency.
+            </p>
+            <div id="gmChecklistContainer" class="space-y-2 pt-2 border-t border-slate-800 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Official Player Market & Active GM Draft Roster -->
+        <div class="lg:col-span-7 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Available Entrants (Mid-Range Form Valuations)</h3>
+              <span class="text-[11px] text-slate-500">Click + Draft to add to your GM class</span>
+            </div>
+            <div id="gmMarketGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Your Drafted Auction Class</h4>
+              <span id="gmDraftBudgetSummary" class="font-mono text-xs font-bold text-slate-900">₹0.00 Cr / ₹28.05 Cr Used</span>
+            </div>
+            <div id="gmDraftedList" class="flex flex-wrap gap-2 min-h-[44px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: AUCTION TRADE-OFF DEBATES & EXPORTABLE SHARE CARD -->
+    <section id="debateShareSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all duration-200">
+      <!-- Left 6 Cols: Interactive Auction Trade-Off Scenarios -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Strategic Dilemma Poll</span>
+            <h2 id="debateSubHeading" class="text-lg font-bold text-slate-900 mt-0.5">Franchise Trade-Off Scenarios</h2>
+          </div>
+          <select id="debateTopicSelect" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="0">RCB: Sonny Baker ₹10.50 Cr vs. Value Path</option>
+            <option value="1">LSG: Pathirana ₹14.00 Cr vs. Split Bids</option>
+            <option value="2">CSK: Single Lead Bid vs. Dual ₹5.50 Cr Roles</option>
+          </select>
+        </div>
+
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <h3 id="debateQuestionTitle" class="text-base font-extrabold text-slate-900"></h3>
+            <p id="debateContextText" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="debateSideACard" class="rounded-2xl border-2 border-slate-200 p-4 space-y-2.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Option A</span>
+                <span id="debatePctA" class="font-mono text-sm font-extrabold text-slate-900">44%</span>
+              </div>
+              <h4 id="debateTitleA" class="text-xs sm:text-sm font-bold text-slate-900"></h4>
+              <p id="debateDescA" class="text-[11px] text-slate-600 leading-relaxed"></p>
+              <button id="voteDebateABtn" type="button" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Back Option A
+              </button>
+            </div>
+
+            <div id="debateSideBCard" class="rounded-2xl border-2 border-slate-200 p-4 space-y-2.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Option B</span>
+                <span id="debatePctB" class="font-mono text-sm font-extrabold text-slate-900">56%</span>
+              </div>
+              <h4 id="debateTitleB" class="text-xs sm:text-sm font-bold text-slate-900"></h4>
+              <p id="debateDescB" class="text-[11px] text-slate-600 leading-relaxed"></p>
+              <button id="voteDebateBBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                Back Option B
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span id="debateTotalVotesLabel" class="text-[11px] text-slate-500">Illustrative demo poll</span>
+            <button id="loadDebateScenarioBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition">
+              Load Example Scenario &uarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 6 Cols: Exportable Scenario Card -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Portfolio &amp; Social Export</span>
+            <h2 id="shareSubHeading" class="text-lg font-bold text-slate-900 mt-0.5">Executive Scenario Summary Card</h2>
+          </div>
+          <button id="exportPngBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export Card as PNG
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+          <!-- Visual Share Card Preview -->
+          <div id="shareCardPreview" class="bg-slate-950 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-4 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="shareCardCrest"></div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">TATA IPL 2027 MINI-AUCTION SCENARIO</div>
+                  <h3 id="shareCardTitle" class="text-lg sm:text-xl font-extrabold text-white">LSG Auction Plan</h3>
+                  <div id="shareCardArchetype" class="text-xs text-slate-400">Archetype: High-Impact Marquee Targeting</div>
+                </div>
+              </div>
+              <span id="shareCardVerdictPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                Balanced
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 tabular-nums pt-1">
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div class="text-[10px] text-slate-400 uppercase">Priority #1 Bid</div>
+                <div id="shareCardTopBid" class="font-mono text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">₹10.00 Cr</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div class="text-[10px] text-slate-400 uppercase">Remaining Purse</div>
+                <div id="shareCardRemPurse" class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">₹31.95 Cr</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div class="text-[10px] text-slate-400 uppercase">Analyst Index</div>
+                <div id="shareCardAggression" class="font-mono text-sm sm:text-base font-extrabold text-sky-400 mt-0.5">96 / 100</div>
+              </div>
+            </div>
+
+            <div id="shareCardSlotsList" class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1"></div>
+
+            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800">
+              <span>Built by Gopi Vikram &bull; Scenario Model (Not Official Team Plan)</span>
+              <span class="font-mono text-amber-400">12 DEC 2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: COLLAPSIBLE METHODOLOGY, ASSUMPTIONS, OFFICIAL SOURCES & LIMITATIONS -->
+    <details id="methodologySection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 group">
+      <summary class="p-5 sm:p-6 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer select-none list-none">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Transparency &amp; Analytical Governance</span>
+          <h2 id="methodologySubHeading" class="text-lg font-bold text-slate-900 mt-0.5">Methodology, Model Formulas, Sources &amp; Limitations</h2>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-slate-900 text-amber-400">
+            Updated: 12 Dec 2026
+          </span>
+          <span class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
+            Click to Expand / Collapse
+          </span>
+        </div>
+      </summary>
+
+      <div class="p-5 sm:p-6 border-t border-slate-200 space-y-5 text-xs sm:text-sm text-slate-700">
+        <!-- Facts vs Assumptions Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">1. Official IPL / BCCI Data</div>
+            <ul class="space-y-1.5 text-xs text-emerald-950 list-disc pl-4">
+              <li><strong>Pre-Auction Register (25 Nov 2026):</strong> 184 retained/picked players (55 OS), 66 open slots (41 IND, 25 OS), and ₹295.60 Cr combined remaining purse across all 10 franchises.</li>
+              <li><strong>Official Auction List:</strong> Player names, countries, set codes, specialisms, and reserve price tiers from <a href="https://www.iplt20.com/auction/2027/to-be-auctioned" target="_blank" rel="noopener noreferrer" class="underline font-semibold">iplt20.com/auction/2027/to-be-auctioned</a>.</li>
+              <li><strong>Salary Cap Framework:</strong> ₹157.00 Cr 2027 Total Salary Cap (inclusive of ₹130.00 Cr auction purse budget, incremental performance pay, and match fees).</li>
+            </ul>
+          </div>
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">2. Analyst Modelling Assumptions</div>
+            <ul class="space-y-1.5 text-xs text-amber-950 list-disc pl-4">
+              <li><strong>Minimum Reserve Guardrail:</strong> ₹0.30 Cr (lowest official reserve tier) is reserved per unfilled slot when computing <em>Modelled Max Affordable Bid</em>: <code>Purse &minus; (Remaining Slots &times; 0.30)</code>.</li>
+              <li><strong>Form-Based Price Estimates:</strong> Separated from official reserve prices; calibrated against recent T20/SMAT/T20I/The Hundred form and overseas slot scarcity.</li>
+              <li><strong>Franchise Strategy Archetypes:</strong> Neutral analyst labels summarizing recent auction cycle patterns (not official team management plans).</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800">3. Deterministic Heuristic Formulas</div>
+            <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+              <li><strong>Analyst Leverage Index (0–100):</strong> <code>35% Purse + 30% MaxBid + 20% Avg/Slot + 15% OS Cap</code> normalized against league benchmarks.</li>
+              <li><strong>Competition Pressure Index (0–100):</strong> <code>0.55 &times; Leverage + Role Fit (+22) + Open Slot Urgency (+12)</code>, clipped to 5–99 (0 if slot-capped).</li>
+              <li><strong>Model Fit Score (0–100):</strong> Base 55 + Role Alignment (+20) + Headroom Ratio (+15 to &minus;25) + Purse Efficiency (+10 to &minus;15).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Explicit Limitations & Rule Disclaimer -->
+        <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 sm:p-5 space-y-1.5 border border-slate-800">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Limitations &amp; Independent Project Statement</div>
+          <p class="text-xs leading-relaxed text-slate-300">
+            This is an independent, scenario-based sports analytics project for educational and decision-exploration purposes. Franchise purse and roster counts reflect official IPL pre-auction releases. Player price ranges, unsold risk tags, strategy archetypes, analyst index scores, rival bidding escalations, and challenge scores are deterministic scenario heuristics&mdash;not official franchise strategies, live market feeds, or statistical predictions of auction outcomes.
+          </p>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        <span class="font-semibold text-slate-700">TATA IPL 2027 Mini-Auction Sports Decision-Support Simulator</span> &bull; Built by Gopi Vikram
+      </div>
+      <div>
+        Official Register: 25 Nov 2026 &amp; iplt20.com/auction/2027/to-be-auctioned &bull; Model Review: 12 Dec 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Conservative Minimum-Price Reserve Assumption per Unfilled Slot (₹0.30 Cr lowest official reserve tier)
+      const MIN_RESERVE_ASSUMPTION = 0.30;
+      const MAX_CONFIGURABLE_SLOTS = 3;
+
+      // Verified Official BCCI / IPL Pre-Auction Register (25 Nov 2026)
+      // Archetypes reflect thematic recent auction cycle approaches (no individual person names)
+      const FRANCHISES = [
+        {
+          id: 'LSG', name: 'Lucknow Super Giants', color: '#0284C7', accent: '#38BDF8',
+          purse: 47.45, retained: 18, retainedOS: 5, openSlots: 7, openIND: 4, openOS: 3,
+          archetype: 'High-Impact Marquee Targeting',
+          preferredRoles: ['os_allrounder', 'os_bowler', 'ind_bowler'],
+          archetypeNote: 'Recent auction lens: Enters with the largest purse (₹47.45 Cr) and 3 overseas slots, enabling decisive marquee bids.'
+        },
+        {
+          id: 'KKR', name: 'Kolkata Knight Riders', color: '#581C87', accent: '#FACC15',
+          purse: 41.60, retained: 17, retainedOS: 5, openSlots: 8, openIND: 5, openOS: 3,
+          archetype: 'Core Continuity & Spin-Pace Balance',
+          preferredRoles: ['os_allrounder', 'ind_batter', 'os_bowler'],
+          archetypeNote: 'Recent auction lens: Prioritized re-signing title-winning core pieces and multi-skill overseas backups across 8 open slots.'
+        },
+        {
+          id: 'PBKS', name: 'Punjab Kings', color: '#DC2626', accent: '#FCA5A5',
+          purse: 35.10, retained: 17, retainedOS: 5, openSlots: 8, openIND: 5, openOS: 3,
+          archetype: 'Clean-Slate Indian Spine & All-Round Depth',
+          preferredRoles: ['ind_allrounder', 'os_allrounder', 'ind_bowler'],
+          archetypeNote: 'Recent auction lens: Rebuilt around a deep Indian middle-order spine paired with multi-role overseas pace all-rounders.'
+        },
+        {
+          id: 'DC', name: 'Delhi Capitals', color: '#1D4ED8', accent: '#93C5FD',
+          purse: 33.40, retained: 16, retainedOS: 4, openSlots: 9, openIND: 5, openOS: 4,
+          archetype: 'High-Flexibility Squad Expansion',
+          preferredRoles: ['os_allrounder', 'os_bowler', 'ind_batter'],
+          archetypeNote: 'Recent auction lens: Broadest roster vacancy (9 slots, 4 OS) allowing flexible pairing of top-order firepower and death pace.'
+        },
+        {
+          id: 'CSK', name: 'Chennai Super Kings', color: '#CA8A04', accent: '#FDE047',
+          purse: 28.05, retained: 19, retainedOS: 6, openSlots: 6, openIND: 4, openOS: 2,
+          archetype: 'Experience-Led Squad Management',
+          preferredRoles: ['os_allrounder', 'ind_bowler', 'ind_batter'],
+          archetypeNote: 'Recent auction lens: Prioritizes proven match-awareness, role familiarity, and spin-allround balance across 6 open slots.'
+        },
+        {
+          id: 'SRH', name: 'Sunrisers Hyderabad', color: '#EA580C', accent: '#FDBA74',
+          purse: 26.80, retained: 18, retainedOS: 5, openSlots: 7, openIND: 4, openOS: 3,
+          archetype: 'High-Tempo Batting & Strike Pace',
+          preferredRoles: ['os_batter', 'os_bowler', 'ind_bowler'],
+          archetypeNote: 'Recent auction lens: Commits heavily to high-strike-rate top-order hitters and strike new-ball/death quicks.'
+        },
+        {
+          id: 'RR', name: 'Rajasthan Royals', color: '#DB2777', accent: '#F9A8D4',
+          purse: 25.95, retained: 18, retainedOS: 5, openSlots: 7, openIND: 4, openOS: 3,
+          archetype: 'Indian Core Retention & Bowling Depth',
+          preferredRoles: ['os_bowler', 'ind_allrounder', 'os_allrounder'],
+          archetypeNote: 'Recent auction lens: Locked in an Indian batting core first, shifting auction focus toward specialist bowling depth.'
+        },
+        {
+          id: 'MI', name: 'Mumbai Indians', color: '#1E40AF', accent: '#60A5FA',
+          purse: 24.30, retained: 19, retainedOS: 6, openSlots: 6, openIND: 4, openOS: 2,
+          archetype: 'Core-Heavy Retention & Targeted Fill',
+          preferredRoles: ['os_bowler', 'ind_bowler', 'os_allrounder'],
+          archetypeNote: 'Recent auction lens: Concentrated cap in a settled core, focusing remaining purse on targeted domestic and pace backups.'
+        },
+        {
+          id: 'RCB', name: 'Royal Challengers Bengaluru', color: '#B91C1C', accent: '#FCD34D',
+          purse: 14.15, retained: 20, retainedOS: 7, openSlots: 5, openIND: 4, openOS: 1,
+          archetype: 'Role-Balanced Core & Utility Value',
+          preferredRoles: ['os_allrounder', 'ind_bowler', 'ind_allrounder'],
+          archetypeNote: 'Recent auction lens: Enforces strict walk-away ceilings, prioritizing bowling depth and multi-role utility over marquee overpays.'
+        },
+        {
+          id: 'GT', name: 'Gujarat Titans', color: '#0F766E', accent: '#5EEAD4',
+          purse: 8.75, retained: 22, retainedOS: 6, openSlots: 3, openIND: 1, openOS: 2,
+          archetype: 'Top-Order Stability & Pace Specialization',
+          preferredRoles: ['os_bowler', 'os_allrounder', 'ind_wk'],
+          archetypeNote: 'Recent auction lens: Lean 3-slot finish (₹2.92 Cr/slot avg) demanding disciplined sub-₹4 Cr overseas pace/utility picks.'
+        }
+      ];
+
+      // Official TATA IPL 2027 "To Be Auctioned" Pool (47 Confirmed Entrants Calibrated on Current Form & Cricketing Role Utility)
+      const OFFICIAL_PLAYER_POOL = [
+        // Under-the-Radar High-Demand Entrants & Form-Calibrated Targets
+        { id: 'sonny_baker', name: 'Sonny Baker', country: 'England', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 8.50, estMax: 13.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Hot property: 6.06 T20I econ, 13 wkts in The Hundred, high-pace swing & death yorkers.' },
+        { id: 'shamar_springer', name: 'Shamar Springer', country: 'West Indies', capped: 'Capped', set: 'AL2', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 0.75, estMin: 2.50, estMax: 5.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'Under-the-radar value: T20I SR 168.12 + death-overs seam variations at ₹0.75 Cr base.' },
+        { id: 'dian_forrester', name: 'Dian Forrester', country: 'South Africa', capped: 'Uncapped', set: 'UAL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 0.75, estMin: 2.25, estMax: 4.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'Emerging SA20/JSK pace-bowling LHB finisher; high utility per rupee at ₹0.75 Cr.' },
+        { id: 'matheesha_pathirana', name: 'Matheesha Pathirana', country: 'Sri Lanka', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 10.50, estMax: 14.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Scarce sling-action death bowler (IPL career econ ~7.9); top overseas pace target.' },
+        { id: 'wanindu_hasaranga', name: 'Wanindu Hasaranga', country: 'Sri Lanka', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 7.00, estMax: 10.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Premier middle-overs wrist-spin wicket-taker with lower-order pinch-hitting.' },
+        { id: 'rachin_ravindra', name: 'Rachin Ravindra', country: 'New Zealand', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 2.00, estMax: 3.25, unsoldRisk: 'HIGH', isFastBowler: false, isMiddleOrder: false, formNote: 'High unsold risk at ₹2.00 Cr base: 0 IPL 2026 games, 128.19 IPL SR, minimal T20 bowling.' },
+        { id: 'ben_stokes', name: 'Ben Stokes', country: 'England', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 2.00, estMax: 4.50, unsoldRisk: 'HIGH', isFastBowler: true, isMiddleOrder: true, formNote: 'High unsold/base risk: retired from international cricket in June 2026; zero recent T20s.' },
+        { id: 'daryl_mitchell', name: 'Daryl Mitchell', country: 'New Zealand', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 3.25, estMax: 5.50, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: true, formNote: 'Strong spin-hitting middle-order anchor; ₹2.00 Cr reserve caps bidding war upside.' },
+        { id: 'trent_boult', name: 'Trent Boult', country: 'New Zealand', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 5.50, estMax: 8.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Proven powerplay swing specialist; age moderates ceiling but guaranteed starter value.' },
+        { id: 'deepak_chahar', name: 'Deepak Chahar', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 4.50, estMax: 7.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Indian powerplay swing + No.8 batting; injury history keeps bids below ₹8 Cr.' },
+        { id: 'avesh_khan', name: 'Avesh Khan', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 5.50, estMax: 8.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Capped Indian middle/death-overs seamer; domestic pace scarcity sustains demand.' },
+        { id: 'nitish_rana', name: 'Nitish Rana', country: 'India', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'ind_batter', isOS: false, reservePrice: 0.50, estMin: 2.25, estMax: 4.25, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Accessible ₹0.50 Cr base; reliable Indian LHB middle-order aggressor against spin.' },
+        { id: 'shahrukh_khan', name: 'Shahrukh Khan', country: 'India', capped: 'Uncapped', set: 'UBA1', primaryRole: 'Batter', roleKey: 'ind_batter', isOS: false, reservePrice: 0.50, estMin: 2.00, estMax: 4.00, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Indian lower-order power finisher at ₹0.50 Cr reserve; strong value for thin benches.' },
+        { id: 'prashant_veer', name: 'Prashant Veer', country: 'India', capped: 'Uncapped', set: 'UAL1', primaryRole: 'All-Rounder', roleKey: 'ind_allrounder', isOS: false, reservePrice: 0.30, estMin: 1.00, estMax: 2.75, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Uncapped domestic all-rounder at ₹0.30 Cr floor; ideal depth fit for tight purses.' },
+
+        // Additional Official Batters (BA1 / BA2 / UBA1)
+        { id: 'devon_conway', name: 'Devon Conway', country: 'New Zealand', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 2.50, estMax: 4.50, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: false, formNote: 'Consistent left-handed opener; overseas top-order surplus limits aggressive bidding.' },
+        { id: 'jake_fraser_mcgurk', name: 'Jake Fraser-McGurk', country: 'Australia', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 4.50, estMax: 7.50, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: false, formNote: 'High-variance 180+ SR powerplay hitter; appeals to aggressive top-order franchises.' },
+        { id: 'harry_brook', name: 'Harry Brook', country: 'England', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 3.50, estMax: 6.00, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: true, formNote: 'Elite pace-hitter; past IPL pullouts make teams cautious above ₹6 Cr.' },
+        { id: 'david_miller', name: 'David Miller', country: 'South Africa', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 1.50, estMin: 4.50, estMax: 7.00, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Proven LHB death-overs finisher; scarce middle-order composure at ₹1.50 Cr base.' },
+        { id: 'shimron_hetmyer', name: 'Shimron Hetmyer', country: 'West Indies', capped: 'Capped', set: 'BA1', primaryRole: 'Batter', roleKey: 'os_batter', isOS: true, reservePrice: 1.50, estMin: 4.00, estMax: 6.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Dedicated No.5/6 finisher with strong boundary-hitting metrics in overs 15–20.' },
+        { id: 'mayank_agarwal', name: 'Mayank Agarwal', country: 'India', capped: 'Capped', set: 'BA2', primaryRole: 'Batter', roleKey: 'ind_batter', isOS: false, reservePrice: 1.00, estMin: 1.00, estMax: 2.00, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: false, formNote: 'Experienced Indian top-order backup; likely near base price.' },
+        { id: 'rahul_tripathi', name: 'Rahul Tripathi', country: 'India', capped: 'Capped', set: 'BA2', primaryRole: 'Batter', roleKey: 'ind_batter', isOS: false, reservePrice: 0.75, estMin: 1.50, estMax: 3.00, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'High-intent Indian No.3 aggressor against spin; practical ₹0.75 Cr reserve.' },
+        { id: 'abhinav_manohar', name: 'Abhinav Manohar', country: 'India', capped: 'Uncapped', set: 'UBA1', primaryRole: 'Batter', roleKey: 'ind_batter', isOS: false, reservePrice: 0.30, estMin: 1.50, estMax: 3.25, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Clean Indian boundary-hitter in the lower-middle order at ₹0.30 Cr reserve.' },
+
+        // Additional Official All-Rounders (AL1 / AL2 / UAL1)
+        { id: 'liam_livingstone', name: 'Liam Livingstone', country: 'England', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 6.00, estMax: 9.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Middle-order six-hitter offering dual off/leg-spin; strong utility for 1-slot teams.' },
+        { id: 'glenn_maxwell', name: 'Glenn Maxwell', country: 'Australia', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 4.50, estMax: 7.50, unsoldRisk: 'MOD', isFastBowler: false, isMiddleOrder: true, formNote: 'Useful powerplay off-spin + middle-order upside; recent IPL batting slump tempers ceiling.' },
+        { id: 'marcus_stoinis', name: 'Marcus Stoinis', country: 'Australia', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 6.50, estMax: 10.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'Rare overseas seam-bowling middle-order finisher; strong fit for pace-needy squads.' },
+        { id: 'marco_jansen', name: 'Marco Jansen', country: 'South Africa', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 1.50, estMin: 6.50, estMax: 9.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'Left-arm new-ball bounce + improving lower-order hitting; high demand across franchises.' },
+        { id: 'sam_curran', name: 'Sam Curran', country: 'England', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 5.50, estMax: 8.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'Left-arm cutter specialist + flexible floater; steady multi-phase utility.' },
+        { id: 'mitchell_marsh', name: 'Mitchell Marsh', country: 'Australia', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 2.00, estMin: 4.00, estMax: 6.50, unsoldRisk: 'MOD', isFastBowler: true, isMiddleOrder: true, formNote: 'Explosive top/middle batter, though recurring bowling workload limits weigh on price.' },
+        { id: 'azmatullah_omarzai', name: 'Azmatullah Omarzai', country: 'Afghanistan', capped: 'Capped', set: 'AL2', primaryRole: 'All-Rounder', roleKey: 'os_allrounder', isOS: true, reservePrice: 1.00, estMin: 2.50, estMax: 4.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: true, formNote: 'New-ball swing + middle-order stability at a team-friendly ₹1.00 Cr reserve.' },
+        { id: 'washington_sundar', name: 'Washington Sundar', country: 'India', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'ind_allrounder', isOS: false, reservePrice: 2.00, estMin: 5.50, estMax: 8.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Indian powerplay off-spinner + LHB batting; preserves overseas slot flexibility.' },
+        { id: 'krunal_pandya', name: 'Krunal Pandya', country: 'India', capped: 'Capped', set: 'AL1', primaryRole: 'All-Rounder', roleKey: 'ind_allrounder', isOS: false, reservePrice: 2.00, estMin: 4.50, estMax: 7.00, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Economical Indian left-arm orthodox control + middle-order matchup hitter.' },
+        { id: 'shardul_thakur', name: 'Shardul Thakur', country: 'India', capped: 'Capped', set: 'AL2', primaryRole: 'All-Rounder', roleKey: 'ind_allrounder', isOS: false, reservePrice: 2.00, estMin: 2.25, estMax: 4.00, unsoldRisk: 'MOD', isFastBowler: true, isMiddleOrder: false, formNote: 'Partnership-breaker + No.8 depth; high economy rate caps bidding appetite.' },
+
+        // Official Wicketkeepers (WK1 / UWK1)
+        { id: 'jos_buttler', name: 'Jos Buttler', country: 'England', capped: 'Capped', set: 'WK1', primaryRole: 'Wicketkeeper', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 8.50, estMax: 12.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: false, formNote: 'Match-winning keeper-opener; commands marquee bids from teams needing top-order leadership.' },
+        { id: 'quinton_de_kock', name: 'Quinton de Kock', country: 'South Africa', capped: 'Capped', set: 'WK1', primaryRole: 'Wicketkeeper', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 3.50, estMax: 6.00, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: false, formNote: 'Reliable LHB keeper-opener at reasonable mid-tier valuation.' },
+        { id: 'phil_salt', name: 'Phil Salt', country: 'England', capped: 'Capped', set: 'WK1', primaryRole: 'Wicketkeeper', roleKey: 'os_batter', isOS: true, reservePrice: 2.00, estMin: 7.00, estMax: 10.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: false, formNote: 'High-strike-rate powerplay keeper-batter; strong demand from top-order rebuilders.' },
+        { id: 'jitesh_sharma', name: 'Jitesh Sharma', country: 'India', capped: 'Capped', set: 'WK1', primaryRole: 'Wicketkeeper', roleKey: 'ind_batter', isOS: false, reservePrice: 1.00, estMin: 4.50, estMax: 7.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: true, formNote: 'Scarce Indian lower-order wicketkeeper-finisher; unlocks an overseas bowling slot.' },
+
+        // Additional Official Bowlers (FA1 / FA2 / SP1 / UFA1 / USP1)
+        { id: 'josh_hazlewood', name: 'Josh Hazlewood', country: 'Australia', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 8.00, estMax: 11.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Elite hard-length powerplay & middle-overs control; top low-variance pace option.' },
+        { id: 'kagiso_rabada', name: 'Kagiso Rabada', country: 'South Africa', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 7.00, estMax: 10.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Proven strike quick across all phases; strong fit for pace-focused franchises.' },
+        { id: 'anrich_nortje', name: 'Anrich Nortje', country: 'South Africa', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 3.50, estMax: 6.00, unsoldRisk: 'MOD', isFastBowler: true, isMiddleOrder: false, formNote: '150+ kph enforcer; fitness & death-economy concerns moderate bidding.' },
+        { id: 'noor_ahmad', name: 'Noor Ahmad', country: 'Afghanistan', capped: 'Capped', set: 'SP1', primaryRole: 'Bowler', roleKey: 'os_bowler', isOS: true, reservePrice: 2.00, estMin: 6.50, estMax: 9.50, unsoldRisk: 'LOW', isFastBowler: false, isMiddleOrder: false, formNote: 'High-value left-arm wrist-spinner; strong middle-overs wicket-taker on turning tracks.' },
+        { id: 'mohammed_siraj', name: 'Mohammed Siraj', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 8.50, estMax: 12.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Capped Indian new-ball spearhead; domestic fast-bowler premium drives fierce competition.' },
+        { id: 't_natarajan', name: 'T Natarajan', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 6.00, estMax: 9.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Left-arm Indian death-overs yorker specialist; saves an overseas slot.' },
+        { id: 'khaleel_ahmed', name: 'Khaleel Ahmed', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 4.50, estMax: 7.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Left-arm Indian powerplay swing threat; solid value in the ₹4.5–7 Cr band.' },
+        { id: 'mukesh_kumar', name: 'Mukesh Kumar', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 2.00, estMin: 4.00, estMax: 6.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Reliable Indian death-overs yorker execution; high utility for domestic pace depth.' },
+        { id: 'rasikh_salam', name: 'Rasikh Salam', country: 'India', capped: 'Uncapped', set: 'UFA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 0.30, estMin: 2.50, estMax: 5.00, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Rising uncapped Indian death-bowler with strong slower-ball variations from ₹0.30 Cr.' },
+        { id: 'jaydev_unadkat', name: 'Jaydev Unadkat', country: 'India', capped: 'Capped', set: 'FA1', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 1.00, estMin: 1.25, estMax: 2.50, unsoldRisk: 'LOW', isFastBowler: true, isMiddleOrder: false, formNote: 'Experienced Indian left-arm cutter/pace variation at ₹1.00 Cr reserve.' },
+        { id: 'ishant_sharma', name: 'Ishant Sharma', country: 'India', capped: 'Capped', set: 'FA2', primaryRole: 'Bowler', roleKey: 'ind_bowler', isOS: false, reservePrice: 0.50, estMin: 0.50, estMax: 1.25, unsoldRisk: 'MOD', isFastBowler: true, isMiddleOrder: false, formNote: 'Low-cost ₹0.50 Cr Indian new-ball mentor and powerplay backup.' }
+      ];
+
+      // General Manager Challenge Missions (Using Verified Franchise Purse & Slot Counts)
+      const GM_MISSIONS = {
+        CSK: {
+          teamId: 'CSK',
+          title: 'CSK Auction Room Manager',
+          subtitle: 'Transition an aging roster across 6 open slots within ₹28.05 Cr.',
+          budget: 28.05,
+          targetSlots: 6,
+          maxOS: 2,
+          reqOS: 2,
+          reqFastBowlers: 1,
+          reqMiddleOrder: 1,
+          minBuffer: 1.50
+        },
+        RCB: {
+          teamId: 'RCB',
+          title: 'RCB Auction Room Manager',
+          subtitle: 'Complete 5 roster spots on ₹14.15 Cr with only 1 overseas slot open.',
+          budget: 14.15,
+          targetSlots: 5,
+          maxOS: 1,
+          reqOS: 1,
+          reqFastBowlers: 2,
+          reqMiddleOrder: 1,
+          minBuffer: 0.50
+        },
+        LSG: {
+          teamId: 'LSG',
+          title: 'LSG Auction Room Manager',
+          subtitle: 'Deploy ₹47.45 Cr across 7 slots without over-concentrating purse.',
+          budget: 47.45,
+          targetSlots: 7,
+          maxOS: 3,
+          reqOS: 3,
+          reqFastBowlers: 2,
+          reqMiddleOrder: 2,
+          minBuffer: 3.00
+        },
+        GT: {
+          teamId: 'GT',
+          title: 'GT Precision Finisher Manager',
+          subtitle: 'Fill 3 surgical slots (including 2 OS) on a razor-thin ₹8.75 Cr purse.',
+          budget: 8.75,
+          targetSlots: 3,
+          maxOS: 2,
+          reqOS: 2,
+          reqFastBowlers: 1,
+          reqMiddleOrder: 1,
+          minBuffer: 0.25
+        }
+      };
+
+      // Trade-Off Debate Topics (Grounded in Realistic Form-Calibrated Figures)
+      const DEBATES = [
+        {
+          id: 0,
+          teamId: 'RCB',
+          question: 'Should RCB commit ₹10.50 Cr (74% of purse) on Sonny Baker or cap top spend at ₹4.50 Cr?',
+          context: 'RCB holds ₹14.15 Cr across 5 open slots (4 Indian, 1 Overseas). Committing ₹10.50 Cr secures an in-form overseas powerplay/death quick, whereas capping at ₹4.50 Cr preserves balanced Indian bench depth.',
+          titleA: 'Commit ₹10.50 Cr on Sonny Baker',
+          descA: 'Commits 74% of purse on 1 OS quick, leaving ₹3.65 Cr across 4 Indian slots (₹0.91 Cr/slot avg).',
+          titleB: 'Cap Top Bid at ₹4.50 Cr (Value Path)',
+          descB: 'Commits 32% of purse on an OS all-rounder, leaving ₹9.65 Cr across 4 Indian slots (₹2.41 Cr/slot avg).',
+          votesA: 640,
+          votesB: 820,
+          presetA: {
+            teamId: 'RCB',
+            slots: [
+              { label: 'Sonny Baker (Bowler)', isOS: true, bid: 10.50 },
+              { label: 'Rasikh Salam (Bowler)', isOS: false, bid: 2.00 }
+            ]
+          },
+          presetB: {
+            teamId: 'RCB',
+            slots: [
+              { label: 'Shamar Springer (All-Rounder)', isOS: true, bid: 4.50 },
+              { label: 'Avesh Khan (Bowler)', isOS: false, bid: 5.50 }
+            ]
+          }
+        },
+        {
+          id: 1,
+          teamId: 'LSG',
+          question: 'Should LSG bid ₹14.00 Cr on Matheesha Pathirana or cap single-player spend at ₹9.50 Cr?',
+          context: 'LSG enters with the largest remaining purse (₹47.45 Cr across 7 slots, 3 OS). A ₹14.00 Cr commitment locks in a premier death specialist while leaving ₹33.45 Cr across 6 remaining spots.',
+          titleA: 'Bid ₹14.00 Cr for Death-Bowling Anchor',
+          descA: 'Leaves ₹33.45 Cr across 6 remaining slots (₹5.58 Cr/slot avg) with 2 OS slots still open.',
+          titleB: 'Cap Marquee Spend at ₹9.50 Cr',
+          descB: 'Leaves ₹37.95 Cr across 6 remaining slots (₹6.33 Cr/slot avg) for balanced multi-slot bidding.',
+          votesA: 910,
+          votesB: 530,
+          presetA: {
+            teamId: 'LSG',
+            slots: [
+              { label: 'Matheesha Pathirana (Bowler)', isOS: true, bid: 14.00 }
+            ]
+          },
+          presetB: {
+            teamId: 'LSG',
+            slots: [
+              { label: 'Sonny Baker (Bowler)', isOS: true, bid: 9.50 },
+              { label: 'Wanindu Hasaranga (All-Rounder)', isOS: true, bid: 8.50 }
+            ]
+          }
+        },
+        {
+          id: 2,
+          teamId: 'CSK',
+          question: 'Should CSK spend ₹11.50 Cr on one lead overseas target or split ₹11.00 Cr across two ₹5.50 Cr roles?',
+          context: 'CSK has ₹28.05 Cr across 6 open slots (4 Indian, 2 Overseas). Splitting funds covers both overseas slots immediately, while concentrating bids targets a single high-impact anchor.',
+          titleA: 'Concentrate ₹11.50 Cr on One Lead Target',
+          descA: 'Leaves ₹16.55 Cr across 5 slots (₹3.31 Cr/slot avg) with 1 overseas slot still open.',
+          titleB: 'Split ₹11.00 Cr Across Two ₹5.50 Cr Roles',
+          descB: 'Fills both overseas slots immediately, leaving ₹17.05 Cr across 4 Indian slots (₹4.26 Cr/slot avg).',
+          votesA: 615,
+          votesB: 795,
+          presetA: {
+            teamId: 'CSK',
+            slots: [
+              { label: 'Sonny Baker (Bowler)', isOS: true, bid: 11.50 },
+              { label: 'Avesh Khan (Bowler)', isOS: false, bid: 6.00 }
+            ]
+          },
+          presetB: {
+            teamId: 'CSK',
+            slots: [
+              { label: 'Wanindu Hasaranga (All-Rounder)', isOS: true, bid: 5.50 },
+              { label: 'Marcus Stoinis (All-Rounder)', isOS: true, bid: 5.50 }
+            ]
+          }
+        }
+      ];
+
+      // Section Metadata for Dynamic Sub-Heading & Active Tab Updates
+      const SECTION_META = {
+        intelligenceHubSection: {
+          label: 'Purse & Leverage',
+          kicker: 'Module 01 • Purse & Leverage',
+          detail: 'Comparing remaining purse liquidity, single-slot ceiling, and overseas capacity across all 10 franchises.'
+        },
+        simulatorSection: {
+          label: 'Bid Planner & Buy Engine',
+          kicker: 'Module 02 • Bid Planner & Buy Engine',
+          detail: 'Stress-testing priority bid allocations, overseas caps, and rule-based player valuations.'
+        },
+        warHeatmapSection: {
+          label: 'Bidding Scenario & Pressure',
+          kicker: 'Module 03 • Bidding Scenario & Pressure',
+          detail: 'Simulating rival paddle escalation and mapping role-specific competition pressure.'
+        },
+        gmChallengeSection: {
+          label: 'GM Challenge',
+          kicker: 'Module 04 • GM Challenge',
+          detail: 'Drafting a compliant auction class under strict purse, overseas, and role rules.'
+        },
+        debateShareSection: {
+          label: 'Trade-Offs & Share Card',
+          kicker: 'Module 05 • Trade-Offs & Share Card',
+          detail: 'Evaluating strategic trade-offs and exporting a portfolio-ready scenario summary.'
+        },
+        methodologySection: {
+          label: 'Methodology & Sources',
+          kicker: 'Module 06 • Methodology & Sources',
+          detail: 'Inspecting verified BCCI register inputs, analyst assumptions, and heuristic formulas.'
+        }
+      };
+
+      // Application State
+      const state = {
+        activeSection: 'intelligenceHubSection',
+        selectedTeamId: 'LSG',
+        sortBy: 'purse',
+        assignTargetIndex: 0,
+        acqPlayerId: 'sonny_baker',
+        acqAssumedPrice: 10.00,
+        poolSearch: '',
+        poolRoleFilter: 'ALL',
+        poolOriginFilter: 'ALL',
+        slots: [
+          { label: 'Sonny Baker (Bowler)', isOS: true, bid: 10.00 },
+          { label: 'Avesh Khan (Bowler)', isOS: false, bid: 6.50 }
+        ],
+        warTeamId: 'LSG',
+        warPlayerId: 'sonny_baker',
+        warCeiling: 11.50,
+        warRounds: [],
+        warWinner: null,
+        heatmapRole: 'os_allrounder',
+        gmMissionId: 'CSK',
+        gmDraftIds: ['wanindu_hasaranga', 'avesh_khan'],
+        debateIndex: 0,
+        userVotes: {}
+      };
+
+      // Helper: Format Currency
+      function fmtCr(val) {
+        return `₹${Number(val).toFixed(2)} Cr`;
+      }
+
+      // Helper: Escape HTML
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Helper: Generate Geometric SVG Franchise Crest
+      function getTeamLogoSvg(teamId, sizeClass = 'w-7 h-7') {
+        const t = FRANCHISES.find(f => f.id === teamId) || FRANCHISES[0];
+        return `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 2L31 7.2V17.6C31 25.4 25.4 31.8 18 34C10.6 31.8 5 25.4 5 17.6V7.2L18 2Z" fill="${t.color}" stroke="${t.accent}" stroke-width="2"/>
+            <text x="18" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="9.5" letter-spacing="-0.3">${escapeHtml(t.id)}</text>
+          </svg>
+        `;
+      }
+
+      // Derived Franchise Metrics + Deterministic Purse Leverage Index (0-100)
+      function enrichFranchise(team) {
+        const avgPerSlot = team.openSlots > 0 ? team.purse / team.openSlots : 0;
+        const maxSingleBid = team.openSlots > 0
+          ? Math.max(MIN_RESERVE_ASSUMPTION, +(team.purse - (team.openSlots - 1) * MIN_RESERVE_ASSUMPTION).toFixed(2))
+          : 0;
+
+        const purseNorm = Math.min(100, (team.purse / 48) * 100);
+        const maxBidNorm = Math.min(100, (maxSingleBid / 46) * 100);
+        const avgSlotNorm = Math.min(100, (avgPerSlot / 7.0) * 100);
+        const osNorm = Math.min(100, (team.openOS / 4) * 100);
+
+        const aggressionScore = Math.round(
+          purseNorm * 0.35 +
+          maxBidNorm * 0.30 +
+          avgSlotNorm * 0.20 +
+          osNorm * 0.15
+        );
+
+        return {
+          ...team,
+          avgPerSlot,
+          maxSingleBid,
+          aggressionScore
+        };
+      }
+
+      function getEnrichedFranchises() {
+        return FRANCHISES.map(enrichFranchise);
+      }
+
+      function getActiveTeam() {
+        return enrichFranchise(FRANCHISES.find(t => t.id === state.selectedTeamId) || FRANCHISES[0]);
+      }
+
+      function getPlayerById(id) {
+        return OFFICIAL_PLAYER_POOL.find(p => p.id === id) || OFFICIAL_PLAYER_POOL[0];
+      }
+
+      function getMidEstimate(player) {
+        return +((player.estMin + player.estMax) / 2).toFixed(2);
+      }
+
+      // Toast Feedback
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toastNotification');
+        const label = document.getElementById('toastMessage');
+        const dot = document.getElementById('toastDot');
+        label.textContent = msg;
+        dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2800);
+      }
+
+      // Dynamic Sub-Headings & Active Navigation Highlighting
+      function setActiveSection(sectionId) {
+        if (!SECTION_META[sectionId]) return;
+        state.activeSection = sectionId;
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isMatch = btn.getAttribute('data-nav-section') === sectionId;
+          if (isMatch) {
+            btn.className = 'nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-amber-400 ring-2 ring-amber-400/60 whitespace-nowrap transition font-bold';
+          } else if (btn.getAttribute('data-nav-section') === 'methodologySection') {
+            btn.className = 'nav-tab-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap transition';
+          } else {
+            btn.className = 'nav-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition';
+          }
+        });
+
+        updateDynamicSubHeadings();
+      }
+
+      function updateDynamicSubHeadings() {
+        const team = getActiveTeam();
+        const meta = SECTION_META[state.activeSection] || SECTION_META.intelligenceHubSection;
+        const sortSelect = document.getElementById('sortMetricSelect');
+        const sortText = sortSelect ? sortSelect.options[sortSelect.selectedIndex].text : 'Remaining Purse';
+        const warTeam = enrichFranchise(FRANCHISES.find(t => t.id === state.warTeamId) || FRANCHISES[0]);
+        const warPlayer = getPlayerById(state.warPlayerId);
+        const heatmapSelect = document.getElementById('heatmapRoleSelect');
+        const heatmapRoleText = heatmapSelect ? heatmapSelect.options[heatmapSelect.selectedIndex].text : 'Overseas All-Rounder';
+        const mission = GM_MISSIONS[state.gmMissionId] || GM_MISSIONS.CSK;
+        const debate = DEBATES[state.debateIndex] || DEBATES[0];
+
+        const navBadge = document.getElementById('navActiveViewBadge');
+        if (navBadge) navBadge.textContent = meta.label;
+
+        // Highlight active section card & sub-headings visually on click/selection
+        Object.keys(SECTION_META).forEach(secId => {
+          const secEl = document.getElementById(secId);
+          if (!secEl) return;
+          const isFocused = secId === state.activeSection;
+          secEl.classList.toggle('ring-2', isFocused);
+          secEl.classList.toggle('ring-amber-400', isFocused);
+          secEl.classList.toggle('ring-offset-2', isFocused);
+          secEl.classList.toggle('ring-offset-slate-50', isFocused);
+          secEl.classList.add('rounded-2xl');
+        });
+
+        // Section 1 sub-headings
+        const aggKicker = document.getElementById('aggressionKicker');
+        const aggHeading = document.getElementById('aggressionSubHeading');
+        const aggSub = document.getElementById('aggressionContextSub');
+        if (aggKicker) {
+          aggKicker.textContent = `${meta.kicker} • Purse Leverage (${team.aggressionScore}/100)`;
+          aggKicker.className = state.activeSection === 'intelligenceHubSection'
+            ? 'inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider'
+            : 'text-[11px] font-bold uppercase tracking-wider text-amber-600';
+        }
+        if (aggHeading) aggHeading.textContent = `${team.id} vs. League — Purse Leverage & Roster Headroom (${sortText})`;
+        if (aggSub) aggSub.textContent = `${meta.detail} Active team: ${team.name} (${team.archetype}).`;
+
+        const matHeading = document.getElementById('matrixSubHeading');
+        const matSub = document.getElementById('matrixContextSub');
+        if (matHeading) matHeading.textContent = `All 10 Franchises — Ranked by ${sortText}`;
+        if (matSub) matSub.textContent = `Active Focus: ${team.name} (${fmtCr(team.purse)} purse, ${team.openSlots} open slots, ${team.openOS} OS). Click any row or bar to switch.`;
+
+        // Section 2 sub-headings
+        const planKicker = document.getElementById('plannerKicker');
+        const planHeading = document.getElementById('plannerSubHeading');
+        if (planKicker) {
+          planKicker.textContent = `Module 02 • ${team.name} (${team.archetype})`;
+          planKicker.className = state.activeSection === 'simulatorSection'
+            ? 'inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider'
+            : 'text-xs font-bold uppercase tracking-wider text-amber-600';
+        }
+        if (planHeading) planHeading.textContent = `${team.id} Priority Bid Allocation & Player Fit Check`;
+
+        const prioHeading = document.getElementById('priorityPlannerSubHeading');
+        if (prioHeading) {
+          prioHeading.innerHTML = `Priority Auction Slots Planner &mdash; ${team.id} (<span id="activeSlotCountLabel">${state.slots.length}</span> of <span id="maxConfigurableSlotsLabel">${Math.min(MAX_CONFIGURABLE_SLOTS, team.openSlots)}</span> Active Priority Bids)`;
+        }
+
+        // Section 3 sub-headings
+        const warHeading = document.getElementById('warSubHeading');
+        const warSub = document.getElementById('warContextSub');
+        if (warHeading) warHeading.textContent = `${warTeam.id} Bidding Scenario — ${warPlayer.name} (Ceiling: ${fmtCr(state.warCeiling)})`;
+        if (warSub) warSub.textContent = `Simulating rival escalation for ${warPlayer.name} (${warPlayer.primaryRole}, ${warPlayer.isOS ? 'Overseas' : 'Indian'}) against ${warTeam.name}.`;
+
+        const heatHeading = document.getElementById('heatmapSubHeading');
+        const heatSub = document.getElementById('heatmapContextSub');
+        if (heatHeading) heatHeading.textContent = `Competition Pressure Index — ${heatmapRoleText}`;
+        if (heatSub) heatSub.textContent = `Role demand pressure across all 10 franchises for ${heatmapRoleText} (active team: ${team.id}).`;
+
+        // Section 4 sub-headings
+        const gmHeading = document.getElementById('gmSubHeading');
+        const gmSub = document.getElementById('gmContextSub');
+        if (gmHeading) gmHeading.textContent = `${mission.title} (${fmtCr(mission.budget)} Purse • ${mission.targetSlots} Slots)`;
+        if (gmSub) gmSub.textContent = `${mission.subtitle} Build a compliant squad from the official pool.`;
+
+        // Section 5 sub-headings
+        const debHeading = document.getElementById('debateSubHeading');
+        if (debHeading) debHeading.textContent = `${debate.teamId} Trade-Off Dilemma — Option A vs. Option B`;
+
+        const shareHeading = document.getElementById('shareSubHeading');
+        if (shareHeading) shareHeading.textContent = `${team.id} Executive Scenario Card (${fmtCr(team.purse)} Purse)`;
+      }
+
+      // Normalize Slots Against Active Franchise Constraints
+      function normalizeSlotsForTeam(team) {
+        const maxSlotsAllowed = Math.min(MAX_CONFIGURABLE_SLOTS, team.openSlots);
+        if (state.slots.length > maxSlotsAllowed) {
+          state.slots = state.slots.slice(0, maxSlotsAllowed);
+        }
+        if (state.slots.length === 0 && maxSlotsAllowed > 0) {
+          state.slots = [{ label: 'Priority Target #1', isOS: team.openOS > 0, bid: MIN_RESERVE_ASSUMPTION }];
+        }
+        if (state.assignTargetIndex >= state.slots.length) {
+          state.assignTargetIndex = Math.max(0, state.slots.length - 1);
+        }
+
+        let usedOS = 0;
+        let usedIND = 0;
+        state.slots.forEach(slot => {
+          if (slot.isOS) {
+            if (usedOS < team.openOS) {
+              usedOS++;
+            } else {
+              slot.isOS = false;
+              usedIND++;
+            }
+          } else {
+            if (usedIND < team.openIND) {
+              usedIND++;
+            } else if (usedOS < team.openOS) {
+              slot.isOS = true;
+              usedOS++;
+            }
+          }
+        });
+
+        let runningCommitted = 0;
+        state.slots.forEach((slot, idx) => {
+          const remainingUnfilledAfterThis = team.openSlots - (idx + 1);
+          const minReserveForRest = remainingUnfilledAfterThis * MIN_RESERVE_ASSUMPTION;
+          const maxForThisSlot = Math.max(
+            MIN_RESERVE_ASSUMPTION,
+            +(team.purse - runningCommitted - minReserveForRest).toFixed(2)
+          );
+          if (slot.bid > maxForThisSlot) slot.bid = maxForThisSlot;
+          if (slot.bid < MIN_RESERVE_ASSUMPTION) slot.bid = MIN_RESERVE_ASSUMPTION;
+          slot.bid = +(Math.round(slot.bid * 4) / 4).toFixed(2);
+          runningCommitted = +(runningCommitted + slot.bid).toFixed(2);
+        });
+      }
+
+      // Render Top League Official KPI Strip
+      function renderLeagueKpis() {
+        const teams = getEnrichedFranchises();
+        const totalPurse = teams.reduce((sum, t) => sum + t.purse, 0);
+        const totalRetained = teams.reduce((sum, t) => sum + t.retained, 0);
+        const totalRetainedOS = teams.reduce((sum, t) => sum + t.retainedOS, 0);
+        const totalOpen = teams.reduce((sum, t) => sum + t.openSlots, 0);
+        const totalOpenIND = teams.reduce((sum, t) => sum + t.openIND, 0);
+        const totalOpenOS = teams.reduce((sum, t) => sum + t.openOS, 0);
+        const avgLeagueSlot = totalPurse / totalOpen;
+
+        const cards = [
+          { label: 'Combined Available Purse', value: fmtCr(totalPurse), sub: 'BCCI Register (25 Nov 2026)' },
+          { label: 'Retained / Picked Core', value: `${totalRetained} Players`, sub: `${totalRetainedOS} Overseas • ${totalRetained - totalRetainedOS} Indian` },
+          { label: 'Total Vacant Auction Slots', value: `${totalOpen} Slots`, sub: `${totalOpenIND} Indian • ${totalOpenOS} Overseas` },
+          { label: 'League Avg Purse / Slot', value: fmtCr(avgLeagueSlot), sub: '282 Official Pool (208 IND / 74 OS)' }
+        ];
+
+        document.getElementById('leagueKpiStrip').innerHTML = cards.map(c => `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4">
+            <div class="text-[11px] sm:text-xs font-medium text-slate-400">${c.label}</div>
+            <div class="font-mono text-lg sm:text-2xl font-bold text-white mt-1">${c.value}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${c.sub}</div>
+          </div>
+        `).join('');
+      }
+
+      // Render Purse Leverage Benchmarks & Rule-Based League Insights
+      function renderIntelligenceHub() {
+        const teams = getEnrichedFranchises();
+        const activeTeam = getActiveTeam();
+
+        const byAggression = [...teams].sort((a, b) => b.aggressionScore - a.aggressionScore);
+        const byOpenSlots = [...teams].sort((a, b) => b.openSlots - a.openSlots);
+
+        const highestLev = byAggression[0];
+        const tightestCap = byAggression[byAggression.length - 1];
+        const broadestVacancy = byOpenSlots[0];
+
+        const highlightCards = [
+          {
+            badge: 'Highest Leverage',
+            badgeClass: 'bg-emerald-100 text-emerald-800',
+            team: highestLev,
+            metric: `${highestLev.aggressionScore}/100`,
+            desc: `${fmtCr(highestLev.purse)} purse • ${fmtCr(highestLev.maxSingleBid)} max headroom`
+          },
+          {
+            badge: 'Tightest Cap Margin',
+            badgeClass: 'bg-rose-100 text-rose-800',
+            team: tightestCap,
+            metric: `${tightestCap.aggressionScore}/100`,
+            desc: `${fmtCr(tightestCap.purse)} across ${tightestCap.openSlots} slots (${fmtCr(tightestCap.avgPerSlot)}/slot)`
+          },
+          {
+            badge: 'Broadest Roster Vacancy',
+            badgeClass: 'bg-sky-100 text-sky-800',
+            team: broadestVacancy,
+            metric: `${broadestVacancy.openSlots} Slots`,
+            desc: `${broadestVacancy.openIND} IND / ${broadestVacancy.openOS} OS • ${fmtCr(broadestVacancy.purse)} purse`
+          }
+        ];
+
+        document.getElementById('aggressionHighlightGrid').innerHTML = highlightCards.map(c => `
+          <button type="button" data-select-team="${c.team.id}" class="text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-3.5 transition">
+            <div class="flex items-center justify-between gap-1 mb-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${c.badgeClass}">${c.badge}</span>
+              <span class="font-mono text-sm font-extrabold text-slate-900">${c.metric}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${getTeamLogoSvg(c.team.id, 'w-6 h-6')}
+              <span class="font-bold text-xs sm:text-sm text-slate-900">${c.team.id}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1">${c.desc}</div>
+          </button>
+        `).join('');
+
+        document.getElementById('activeTeamAggressionTag').textContent =
+          `Active ${activeTeam.id} Analyst Index: ${activeTeam.aggressionScore} / 100`;
+
+        const outbidByActive = teams.filter(t => t.id !== activeTeam.id && activeTeam.maxSingleBid > t.maxSingleBid).length;
+        const insights = [
+          `<strong class="text-amber-400">LSG (₹47.45 Cr)</strong> holds the highest single-slot headroom (${fmtCr(highestLev.maxSingleBid)}), outranking all 9 rivals.`,
+          `<strong class="text-rose-400">GT (₹8.75 Cr)</strong> holds the tightest cap margin (${fmtCr(tightestCap.avgPerSlot)}/slot across 3 spots), favoring value picks.`,
+          `<strong class="text-sky-400">KKR (₹41.60 Cr)</strong> outranks 8 of 9 rivals on max bid headroom while filling 8 open slots.`,
+          `<strong class="text-emerald-400">${activeTeam.id} Focus:</strong> ${fmtCr(activeTeam.maxSingleBid)} max single-bid headroom—ahead of ${outbidByActive} of 9 rivals.`
+        ];
+
+        document.getElementById('aiLeagueInsightsList').innerHTML = insights.map(item => `
+          <li class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold mt-0.5">&rsaquo;</span>
+            <span>${item}</span>
+          </li>
+        `).join('');
+
+        document.querySelectorAll('#aggressionHighlightGrid [data-select-team]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectTeam(btn.getAttribute('data-select-team'));
+          });
+        });
+      }
+
+      // Render 10-Franchise Comparison Table & SVG Chart
+      function renderLeagueComparison() {
+        const teams = getEnrichedFranchises();
+        const sortKey = state.sortBy;
+
+        teams.sort((a, b) => {
+          if (sortKey === 'aggression') return b.aggressionScore - a.aggressionScore;
+          if (sortKey === 'maxBid') return b.maxSingleBid - a.maxSingleBid;
+          if (sortKey === 'avgSlot') return b.avgPerSlot - a.avgPerSlot;
+          if (sortKey === 'openSlots') return b.openSlots - a.openSlots;
+          if (sortKey === 'openOS') return b.openOS - a.openOS;
+          return b.purse - a.purse;
+        });
+
+        const tbody = document.getElementById('franchiseTableBody');
+        tbody.innerHTML = teams.map(t => {
+          const isSelected = t.id === state.selectedTeamId;
+          const rowClass = isSelected
+            ? 'bg-amber-50/90 hover:bg-amber-100/70 cursor-pointer transition'
+            : 'hover:bg-slate-50 cursor-pointer transition';
+
+          const aggBadgeClass = t.aggressionScore >= 75
+            ? 'bg-emerald-100 text-emerald-800'
+            : t.aggressionScore >= 45
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-slate-200 text-slate-700';
+
+          return `
+            <tr data-team-id="${t.id}" class="${rowClass}">
+              <td class="py-3 px-3.5">
+                <div class="flex items-center gap-2.5">
+                  ${getTeamLogoSvg(t.id, 'w-7 h-7')}
+                  <div>
+                    <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>${t.id}</span>
+                      ${isSelected ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-400/40 text-amber-900">Active</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(t.archetype)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-2.5 text-right font-mono font-bold text-slate-900">${fmtCr(t.purse)}</td>
+              <td class="py-3 px-2.5 text-center">
+                <span class="font-semibold text-slate-800">${t.openSlots}</span>
+                <span class="text-[11px] text-slate-500 ml-1">(${t.openIND}/${t.openOS})</span>
+              </td>
+              <td class="py-3 px-2.5 text-right font-mono text-slate-700">${fmtCr(t.avgPerSlot)}</td>
+              <td class="py-3 px-2.5 text-right font-mono font-semibold text-amber-700">${fmtCr(t.maxSingleBid)}</td>
+              <td class="py-3 px-3 text-center">
+                <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full ${aggBadgeClass}">${t.aggressionScore}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-team-id]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectTeam(tr.getAttribute('data-team-id'));
+          });
+        });
+
+        renderLeagueSvgChart(teams);
+      }
+
+      // Render Custom Responsive SVG Horizontal Bar Chart
+      function renderLeagueSvgChart(sortedTeams) {
+        const container = document.getElementById('leagueSvgContainer');
+        const width = 460;
+        const rowHeight = 32;
+        const paddingTop = 8;
+        const paddingBottom = 16;
+        const labelColWidth = 54;
+        const valueColWidth = 64;
+        const chartWidth = width - labelColWidth - valueColWidth;
+        const height = paddingTop + sortedTeams.length * rowHeight + paddingBottom;
+        const maxPurse = 50.0;
+
+        const rowsSvg = sortedTeams.map((t, i) => {
+          const y = paddingTop + i * rowHeight;
+          const isSelected = t.id === state.selectedTeamId;
+          const purseBarW = Math.max(4, (t.purse / maxPurse) * chartWidth);
+          const maxBidBarW = Math.max(3, (t.maxSingleBid / maxPurse) * chartWidth);
+
+          return `
+            <g class="cursor-pointer" data-chart-team="${t.id}">
+              <rect x="0" y="${y}" width="${width}" height="${rowHeight - 2}" rx="6" fill="${isSelected ? '#fef3c7' : 'transparent'}" />
+              <text x="6" y="${y + 19}" font-size="11" font-weight="${isSelected ? '800' : '600'}" fill="${isSelected ? '#92400e' : '#334155'}" font-family="Inter, sans-serif">
+                ${t.id}
+              </text>
+              <rect x="${labelColWidth}" y="${y + 5}" width="${chartWidth}" height="20" rx="4" fill="#e2e8f0" opacity="0.55" />
+              <rect x="${labelColWidth}" y="${y + 5}" width="${purseBarW.toFixed(1)}" height="11" rx="3" fill="${isSelected ? '#0f172a' : '#334155'}" />
+              <rect x="${labelColWidth}" y="${y + 17}" width="${maxBidBarW.toFixed(1)}" height="8" rx="2.5" fill="#f59e0b" />
+              <text x="${width - 6}" y="${y + 19}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f172a" font-family="JetBrains Mono, monospace">
+                ₹${t.purse.toFixed(2)}
+              </text>
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible" role="img" aria-label="Franchise Purse vs Modelled Max Single Bid Bar Chart">
+            ${rowsSvg}
+          </svg>
+        `;
+
+        container.querySelectorAll('g[data-chart-team]').forEach(g => {
+          g.addEventListener('click', () => {
+            selectTeam(g.getAttribute('data-chart-team'));
+          });
+        });
+      }
+
+      // Render Franchise Selector Pills & Strategy Archetype Banner
+      function renderFranchisePillsAndStrategy() {
+        const team = getActiveTeam();
+        document.getElementById('activeTeamHeadline').textContent = `${team.name} (${team.id}) — ${fmtCr(team.purse)} Purse`;
+        document.getElementById('navActiveTeamBadge').textContent = team.id;
+
+        const container = document.getElementById('franchisePillsGrid');
+        container.innerHTML = FRANCHISES.map(t => {
+          const isSelected = t.id === state.selectedTeamId;
+          return `
+            <button type="button" data-pill-team="${t.id}"
+              class="py-2 px-1.5 rounded-xl border text-center transition flex flex-col items-center gap-1 ${
+                isSelected
+                  ? 'bg-slate-900 border-slate-900 text-white shadow-sm ring-2 ring-amber-400'
+                  : 'bg-white border-slate-200 hover:border-slate-400 text-slate-700'
+              }">
+              ${getTeamLogoSvg(t.id, 'w-5 h-5')}
+              <span class="text-xs font-extrabold">${t.id}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-pill-team]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectTeam(btn.getAttribute('data-pill-team'));
+          });
+        });
+
+        const totalCommitted = state.slots.reduce((s, x) => s + x.bid, 0);
+        const topBid = state.slots[0] ? state.slots[0].bid : 0;
+        const purseSharePct = (totalCommitted / team.purse) * 100;
+        const topBidSharePct = (topBid / team.purse) * 100;
+
+        let alignment = 75;
+        let recText = '';
+
+        if (['LSG', 'SRH', 'PBKS', 'KKR'].includes(team.id)) {
+          alignment = Math.min(98, Math.max(55, Math.round(62 + topBidSharePct * 0.85)));
+          recText = `${team.archetypeNote} Current top bid (${fmtCr(topBid)}) commits ${topBidSharePct.toFixed(0)}% of purse.`;
+        } else if (['GT', 'RCB', 'MI', 'CSK'].includes(team.id)) {
+          alignment = purseSharePct <= 72
+            ? Math.min(96, Math.round(96 - Math.abs(48 - purseSharePct) * 0.45))
+            : Math.max(40, Math.round(105 - purseSharePct * 0.75));
+          recText = `${team.archetypeNote} Keep aggregate priority spend disciplined to protect remaining slot reserves.`;
+        } else {
+          alignment = Math.min(96, Math.max(58, Math.round(92 - Math.abs(55 - purseSharePct) * 0.55)));
+          recText = `${team.archetypeNote} Balanced spread across ${state.slots.length} priority targets.`;
+        }
+
+        const fitScore = Math.round((alignment * 0.65) + (team.aggressionScore * 0.35));
+
+        document.getElementById('activeTeamCrestLarge').innerHTML = getTeamLogoSvg(team.id, 'w-11 h-11');
+        document.getElementById('teamPhilosophyBadge').textContent = team.archetype;
+        document.getElementById('teamStrategicRecText').textContent = recText;
+        document.getElementById('strategyFitScoreVal').textContent = `${fitScore} / 100`;
+        document.getElementById('scenarioAlignmentVal').textContent = `${alignment}%`;
+      }
+
+      // Render "Should We Buy?" Player Acquisition Recommendation Engine
+      function renderAcquisitionEngine() {
+        const team = getActiveTeam();
+        const select = document.getElementById('acqPlayerSelect');
+        if (select.options.length === 0) {
+          select.innerHTML = OFFICIAL_PLAYER_POOL.map(p =>
+            `<option value="${p.id}">${escapeHtml(p.name)} (${p.isOS ? 'OS' : 'IND'} ${p.primaryRole} • Res. ${fmtCr(p.reservePrice)})</option>`
+          ).join('');
+        }
+        select.value = state.acqPlayerId;
+
+        const player = getPlayerById(state.acqPlayerId);
+        const assumedBid = Math.max(player.reservePrice, state.acqAssumedPrice);
+
+        const slider = document.getElementById('acqAssumedPriceSlider');
+        slider.min = player.reservePrice.toFixed(2);
+        slider.max = Math.max(25, Math.ceil(player.estMax + 4)).toFixed(2);
+        slider.value = assumedBid.toFixed(2);
+
+        document.getElementById('acqScenarioBidDisplay').textContent = fmtCr(assumedBid);
+        document.getElementById('acqRangeReference').textContent =
+          `(Official Reserve: ${fmtCr(player.reservePrice)} | Form-Based Range: ${fmtCr(player.estMin)}–${fmtCr(player.estMax)})`;
+
+        const purseImpactPct = (assumedBid / team.purse) * 100;
+        const slotAllowed = player.isOS ? team.openOS > 0 : team.openIND > 0;
+        const canAfford = assumedBid <= team.maxSingleBid;
+        const roleMatchesTeam = team.preferredRoles.includes(player.roleKey);
+
+        let fitScore = 55;
+        if (!slotAllowed) {
+          fitScore = 10;
+        } else {
+          if (roleMatchesTeam) fitScore += 20;
+          if (assumedBid <= team.maxSingleBid * 0.55) fitScore += 15;
+          else if (assumedBid <= team.maxSingleBid * 0.85) fitScore += 8;
+          else if (assumedBid > team.maxSingleBid) fitScore -= 25;
+
+          if (purseImpactPct <= 25) fitScore += 10;
+          else if (purseImpactPct > 55) fitScore -= 15;
+        }
+        fitScore = Math.max(5, Math.min(98, fitScore));
+
+        let verdict = 'VALUE BUY';
+        let verdictClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        let riskLabel = 'LOW RISK';
+        let riskClass = 'text-emerald-400';
+        let rationale = '';
+
+        if (!slotAllowed) {
+          verdict = 'WALK AWAY';
+          verdictClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          riskLabel = 'SLOT CAPPED';
+          riskClass = 'text-rose-400';
+          rationale = `${team.id} has 0 open ${player.isOS ? 'Overseas' : 'Indian'} slots remaining under official squad rules.`;
+        } else if (!canAfford) {
+          verdict = 'WALK AWAY';
+          verdictClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          riskLabel = 'EXCEEDS HEADROOM';
+          riskClass = 'text-rose-400';
+          rationale = `Assumed bid (${fmtCr(assumedBid)}) breaches ${team.id}'s modelled max single-player headroom (${fmtCr(team.maxSingleBid)}) under the ₹0.30 Cr/slot reserve rule.`;
+        } else if (assumedBid > player.estMax * 1.15) {
+          verdict = 'WALK AWAY';
+          verdictClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          riskLabel = 'OVERPAY RISK';
+          riskClass = 'text-rose-400';
+          rationale = `Assumed bid (${fmtCr(assumedBid)}) sits well above the form-calibrated upper estimate (${fmtCr(player.estMax)}), risking overpay relative to recent T20 output.`;
+        } else if (purseImpactPct > 52) {
+          verdict = 'WALK AWAY';
+          verdictClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          riskLabel = 'HIGH RISK';
+          riskClass = 'text-rose-400';
+          rationale = `Committing ${purseImpactPct.toFixed(1)}% of ${team.id}'s ${fmtCr(team.purse)} purse on one slot severely compresses remaining bench depth.`;
+        } else if (fitScore >= 82 && purseImpactPct <= 35) {
+          verdict = 'GO ALL IN';
+          verdictClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          riskLabel = 'LOW RISK';
+          riskClass = 'text-emerald-400';
+          rationale = `Strong role alignment (${player.primaryRole}) for ${team.id} at a manageable ${purseImpactPct.toFixed(1)}% purse share, leaving ample reserve for remaining slots.`;
+        } else if (fitScore >= 68 && purseImpactPct <= 48) {
+          verdict = 'TARGET AGGRESSIVELY';
+          verdictClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          riskLabel = 'MODERATE RISK';
+          riskClass = 'text-amber-400';
+          rationale = `Fits ${team.id}'s ${team.archetype} profile, provided bidding stops near ${fmtCr(player.estMax)} to protect unfilled slot averages.`;
+        } else {
+          verdict = 'VALUE BUY';
+          verdictClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+          riskLabel = 'LOW RISK';
+          riskClass = 'text-sky-400';
+          rationale = `Viable depth option for ${team.id} if acquired near its ${fmtCr(player.reservePrice)} official reserve price without escalating into a bidding war.`;
+        }
+
+        const badge = document.getElementById('acqVerdictBadge');
+        badge.textContent = verdict;
+        badge.className = `px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wider uppercase border ${verdictClass}`;
+
+        document.getElementById('acqOfficialReserve').textContent = fmtCr(player.reservePrice);
+        document.getElementById('acqEstRangeSub').textContent = `Form Est.: ${fmtCr(player.estMin)}–${fmtCr(player.estMax)}`;
+        document.getElementById('acqPurseImpact').textContent = `${purseImpactPct.toFixed(1)}%`;
+        document.getElementById('acqPurseImpactSub').textContent = `of ${fmtCr(team.purse)} purse`;
+        document.getElementById('acqSquadFit').textContent = `${fitScore} / 100`;
+        document.getElementById('acqFitSub').textContent = roleMatchesTeam ? 'Matches Archetype Role' : 'Secondary Role Fit';
+
+        const riskEl = document.getElementById('acqRiskRating');
+        riskEl.textContent = riskLabel;
+        riskEl.className = `font-mono text-base sm:text-lg font-extrabold mt-1 ${riskClass}`;
+        document.getElementById('acqSlotStatusSub').textContent =
+          player.isOS ? `${team.openOS} OS slots open` : `${team.openIND} IND slots open`;
+
+        document.getElementById('acqJustificationText').textContent = rationale;
+        const formNoteEl = document.getElementById('acqFormNoteText');
+        if (formNoteEl) formNoteEl.textContent = player.formNote || 'Standard roster depth option.';
+        const applyBtn = document.getElementById('applyAcqToSlot1Btn');
+        if (applyBtn) {
+          applyBtn.onclick = () => {
+            setActiveSection('simulatorSection');
+            state.slots[0].label = `${player.name} (${player.primaryRole})`;
+            state.slots[0].isOS = player.isOS;
+            state.slots[0].bid = Math.max(player.reservePrice, assumedBid);
+            state.assignTargetIndex = 0;
+            render();
+            showToast(`Loaded ${player.name} to Slot #1.`);
+          };
+        }
+      }
+
+      function getFilteredPool() {
+        const q = state.poolSearch.trim().toLowerCase();
+        return OFFICIAL_PLAYER_POOL.filter(p => {
+          if (state.poolRoleFilter !== 'ALL' && p.primaryRole !== state.poolRoleFilter) return false;
+          if (state.poolOriginFilter === 'OS' && !p.isOS) return false;
+          if (state.poolOriginFilter === 'IND' && p.isOS) return false;
+          if (q) {
+            const hay = `${p.name} ${p.country} ${p.set} ${p.primaryRole} ${p.capped} ${p.reservePrice} ${p.formNote || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // Render Official Player Pool Sandbox
+      function renderSamplePool() {
+        const team = getActiveTeam();
+        const filtered = getFilteredPool();
+
+        const countBadge = document.getElementById('poolFilteredCount');
+        if (countBadge) countBadge.textContent = `${filtered.length} of ${OFFICIAL_PLAYER_POOL.length}`;
+
+        const clearBtn = document.getElementById('clearPoolSearchBtn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !state.poolSearch);
+
+        document.querySelectorAll('.pool-role-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-role-filter') === state.poolRoleFilter;
+          btn.className = isActive
+            ? 'pool-role-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition'
+            : 'pool-role-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+        });
+
+        document.querySelectorAll('.pool-origin-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-origin-filter') === state.poolOriginFilter;
+          btn.className = isActive
+            ? 'pool-origin-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition'
+            : 'pool-origin-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+        });
+
+        document.querySelectorAll('.slot-target-btn').forEach(btn => {
+          const idx = Number(btn.getAttribute('data-slot-target'));
+          const isDisabled = idx >= state.slots.length;
+          btn.disabled = isDisabled;
+          btn.className = `slot-target-btn px-2.5 py-1 rounded-lg transition ${
+            isDisabled
+              ? 'opacity-40 cursor-not-allowed text-slate-400'
+              : idx === state.assignTargetIndex
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+
+        const grid = document.getElementById('samplePoolGrid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500 bg-white rounded-xl border border-slate-200">No players match your current filter. Try clearing search or role filters.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const osCapped = p.isOS && team.openOS === 0;
+          const indCapped = !p.isOS && team.openIND === 0;
+          const isCapped = osCapped || indCapped;
+          const riskPill = p.unsoldRisk === 'HIGH'
+            ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">High Unsold Risk</span>'
+            : p.unsoldRisk === 'MOD'
+              ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Mod Risk</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Active Demand</span>';
+
+          return `
+            <button type="button" data-sample-id="${p.id}" ${isCapped ? 'disabled' : ''}
+              title="${escapeHtml(p.formNote || '')}"
+              class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between ${
+                isCapped
+                  ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed'
+                  : 'bg-white border-slate-200 hover:border-amber-500 hover:shadow-sm'
+              }">
+              <div class="flex items-start justify-between gap-1">
+                <div>
+                  <span class="text-xs font-bold text-slate-900 leading-tight block">${escapeHtml(p.name)}</span>
+                  <span class="text-[10px] text-slate-400">${escapeHtml(p.country)} &bull; ${escapeHtml(p.set)}</span>
+                </div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${p.isOS ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+                  ${p.isOS ? 'OS' : 'IND'}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1 flex items-center justify-between gap-1">
+                <span>${escapeHtml(p.primaryRole)}</span>
+                ${riskPill}
+              </div>
+              <div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono tabular-nums">
+                <span class="text-slate-500">Res: <strong class="text-slate-800">₹${p.reservePrice.toFixed(2)}</strong></span>
+                <span class="text-amber-700 font-bold">Form: ₹${p.estMin.toFixed(1)}–${p.estMax.toFixed(1)} Cr</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-sample-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = getPlayerById(btn.getAttribute('data-sample-id'));
+            if (!p) return;
+            const targetIdx = state.assignTargetIndex;
+            if (!state.slots[targetIdx]) return;
+
+            state.acqPlayerId = p.id;
+            state.acqAssumedPrice = getMidEstimate(p);
+            state.slots[targetIdx].label = `${p.name} (${p.primaryRole})`;
+            state.slots[targetIdx].isOS = p.isOS;
+            state.slots[targetIdx].bid = Math.max(p.reservePrice, getMidEstimate(p));
+            render();
+            showToast(`Assigned ${p.name} to Priority #${targetIdx + 1}`);
+          });
+        });
+      }
+
+      // Render Priority Auction Slot Cards
+      function renderPrioritySlots() {
+        const team = getActiveTeam();
+        const maxSlotsAllowed = Math.min(MAX_CONFIGURABLE_SLOTS, team.openSlots);
+
+        document.getElementById('activeSlotCountLabel').textContent = state.slots.length;
+        document.getElementById('maxConfigurableSlotsLabel').textContent = maxSlotsAllowed;
+
+        document.getElementById('addSlotBtn').disabled = state.slots.length >= maxSlotsAllowed;
+        document.getElementById('removeSlotBtn').disabled = state.slots.length <= 1;
+
+        const usedOSCount = state.slots.filter(s => s.isOS).length;
+        const usedINDCount = state.slots.filter(s => !s.isOS).length;
+
+        let priorCommitted = 0;
+        const grid = document.getElementById('prioritySlotsGrid');
+
+        grid.innerHTML = state.slots.map((slot, idx) => {
+          const remainingSlotsAfterThis = team.openSlots - (idx + 1);
+          const minReserveAfterThis = remainingSlotsAfterThis * MIN_RESERVE_ASSUMPTION;
+          const dynamicMaxBid = Math.max(
+            MIN_RESERVE_ASSUMPTION,
+            +(team.purse - priorCommitted - minReserveAfterThis).toFixed(2)
+          );
+          priorCommitted = +(priorCommitted + slot.bid).toFixed(2);
+
+          const canSwitchToOS = slot.isOS || usedOSCount < team.openOS;
+          const canSwitchToIND = !slot.isOS || usedINDCount < team.openIND;
+
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    <span class="w-5 h-5 rounded-full bg-slate-900 text-amber-400 inline-flex items-center justify-center text-[11px]">${idx + 1}</span>
+                    Priority Slot #${idx + 1}
+                  </span>
+
+                  <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 text-[11px] font-bold">
+                    <button type="button" data-origin-slot="${idx}" data-origin-val="IND" ${!canSwitchToIND ? 'disabled' : ''}
+                      class="px-2 py-0.5 rounded-md transition ${!slot.isOS ? 'bg-sky-600 text-white' : !canSwitchToIND ? 'opacity-35 cursor-not-allowed text-slate-400' : 'text-slate-600 hover:text-slate-900'}">
+                      IND
+                    </button>
+                    <button type="button" data-origin-slot="${idx}" data-origin-val="OS" ${!canSwitchToOS ? 'disabled' : ''}
+                      class="px-2 py-0.5 rounded-md transition ${slot.isOS ? 'bg-amber-500 text-slate-950' : !canSwitchToOS ? 'opacity-35 cursor-not-allowed text-slate-400' : 'text-slate-600 hover:text-slate-900'}">
+                      OS
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Role / Target Label</label>
+                  <input type="text" data-label-slot="${idx}" value="${escapeHtml(slot.label)}"
+                    placeholder="e.g., Overseas All-Rounder"
+                    class="w-full text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-slate-200/80 tabular-nums">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs font-semibold text-slate-600">Allocated Bid</span>
+                  <span class="font-mono text-lg font-extrabold text-slate-900">${fmtCr(slot.bid)}</span>
+                </div>
+
+                <input type="range" data-slider-slot="${idx}"
+                  min="${MIN_RESERVE_ASSUMPTION.toFixed(2)}"
+                  max="${dynamicMaxBid.toFixed(2)}"
+                  step="0.25"
+                  value="${slot.bid.toFixed(2)}"
+                  class="w-full" />
+
+                <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                  <span>Floor: ₹0.30 Cr</span>
+                  <span>Max: ${fmtCr(dynamicMaxBid)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-origin-slot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-origin-slot'));
+            const val = btn.getAttribute('data-origin-val');
+            if (!state.slots[idx]) return;
+            state.slots[idx].isOS = val === 'OS';
+            render();
+          });
+        });
+
+        grid.querySelectorAll('input[data-label-slot]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.getAttribute('data-label-slot'));
+            if (!state.slots[idx]) return;
+            state.slots[idx].label = inp.value;
+            renderShareCard();
+          });
+        });
+
+        grid.querySelectorAll('input[data-slider-slot]').forEach(slider => {
+          slider.addEventListener('input', () => {
+            const idx = Number(slider.getAttribute('data-slider-slot'));
+            if (!state.slots[idx]) return;
+            state.slots[idx].bid = parseFloat(slider.value);
+            render();
+          });
+        });
+      }
+
+      // Compute Current Scenario Verdict
+      function getScenarioAnalytics() {
+        const team = getActiveTeam();
+        const totalCommitted = +state.slots.reduce((s, x) => s + x.bid, 0).toFixed(2);
+        const remainingPurse = +Math.max(0, team.purse - totalCommitted).toFixed(2);
+        const unfilledTotal = Math.max(0, team.openSlots - state.slots.length);
+        const usedOS = state.slots.filter(s => s.isOS).length;
+        const usedIND = state.slots.filter(s => !s.isOS).length;
+        const unfilledOS = Math.max(0, team.openOS - usedOS);
+        const unfilledIND = Math.max(0, team.openIND - usedIND);
+        const postAvgSlot = unfilledTotal > 0 ? remainingPurse / unfilledTotal : remainingPurse;
+        const utilizationPct = team.purse > 0 ? (totalCommitted / team.purse) * 100 : 0;
+
+        let status = 'Balanced';
+        let badgeClass = 'bg-emerald-100 text-emerald-800';
+        let cardClass = 'bg-emerald-50/70 border-emerald-200';
+        let barClass = 'bg-emerald-600';
+        let verdictText = '';
+
+        if (unfilledTotal === 0) {
+          status = 'Roster Complete';
+          badgeClass = 'bg-sky-100 text-sky-800';
+          cardClass = 'bg-sky-50/70 border-sky-200';
+          barClass = 'bg-sky-600';
+          verdictText = `All ${team.openSlots} vacant slots for ${team.id} are filled within budget, leaving ${fmtCr(remainingPurse)} unspent.`;
+        } else if (postAvgSlot < 0.75) {
+          status = 'Max-Cap Squeeze';
+          badgeClass = 'bg-rose-100 text-rose-800';
+          cardClass = 'bg-rose-50/70 border-rose-200';
+          barClass = 'bg-rose-600';
+          verdictText = `Committing ${fmtCr(totalCommitted)} (${utilizationPct.toFixed(0)}% of purse) leaves only ${fmtCr(postAvgSlot)}/slot across ${unfilledTotal} unfilled spots—forcing minimum-reserve signings.`;
+        } else if (postAvgSlot < 1.75 || utilizationPct > 65) {
+          status = 'Top-Heavy / Thin Bench';
+          badgeClass = 'bg-amber-100 text-amber-900';
+          cardClass = 'bg-amber-50/70 border-amber-200';
+          barClass = 'bg-amber-500';
+          verdictText = `Priority bids absorb ${utilizationPct.toFixed(0)}% of ${team.id}'s purse, leaving ${fmtCr(remainingPurse)} (${fmtCr(postAvgSlot)}/slot) for ${unfilledTotal} remaining slots.`;
+        } else {
+          status = 'Balanced';
+          badgeClass = 'bg-emerald-100 text-emerald-800';
+          cardClass = 'bg-emerald-50/70 border-emerald-200';
+          barClass = 'bg-emerald-600';
+          verdictText = `Healthy discipline: ${team.id} retains ${fmtCr(remainingPurse)} (${fmtCr(postAvgSlot)}/slot) across ${unfilledTotal} remaining slots (${unfilledIND} IND / ${unfilledOS} OS).`;
+        }
+
+        const p1Bid = state.slots[0] ? state.slots[0].bid : 0;
+        const rivalsThatOutbid = getEnrichedFranchises()
+          .filter(t => t.id !== team.id && t.maxSingleBid > p1Bid)
+          .sort((a, b) => b.maxSingleBid - a.maxSingleBid);
+
+        return {
+          team,
+          totalCommitted,
+          remainingPurse,
+          unfilledTotal,
+          unfilledOS,
+          unfilledIND,
+          postAvgSlot,
+          utilizationPct,
+          status,
+          badgeClass,
+          cardClass,
+          barClass,
+          verdictText,
+          p1Bid,
+          rivalsThatOutbid,
+          rank: rivalsThatOutbid.length + 1
+        };
+      }
+
+      // Render Post-Bid Analytics & Head-to-Head Outbid Comparison
+      function renderAnalytics() {
+        const a = getScenarioAnalytics();
+
+        document.getElementById('kpiPostPurse').textContent = fmtCr(a.remainingPurse);
+        document.getElementById('kpiSpentSub').textContent = `Committed: ${fmtCr(a.totalCommitted)}`;
+        document.getElementById('kpiUnfilledSlots').textContent = `${a.unfilledTotal} ${a.unfilledTotal === 1 ? 'Slot' : 'Slots'}`;
+        document.getElementById('kpiUnfilledSplit').textContent = `${a.unfilledIND} IND / ${a.unfilledOS} OS left`;
+
+        const avgEl = document.getElementById('kpiPostAvgSlot');
+        avgEl.textContent = a.unfilledTotal > 0 ? fmtCr(a.postAvgSlot) : '—';
+        avgEl.className = `font-mono text-lg sm:text-xl font-extrabold mt-1 ${
+          a.unfilledTotal === 0 ? 'text-slate-700' : a.postAvgSlot < 0.75 ? 'text-rose-600' : a.postAvgSlot < 1.75 ? 'text-amber-600' : 'text-emerald-700'
+        }`;
+
+        document.getElementById('kpiBiddingRank').textContent = `#${a.rank} of 10`;
+        document.getElementById('kpiOutbidCountSub').textContent =
+          `${a.rivalsThatOutbid.length} ${a.rivalsThatOutbid.length === 1 ? 'rival' : 'rivals'} higher max bid`;
+
+        const verdictCard = document.getElementById('depthVerdictCard');
+        verdictCard.className = `rounded-2xl border p-4 sm:p-5 space-y-2 ${a.cardClass}`;
+
+        const badge = document.getElementById('depthStatusBadge');
+        badge.textContent = a.status;
+        badge.className = `px-3 py-1 rounded-full text-xs font-extrabold ${a.badgeClass}`;
+
+        document.getElementById('depthVerdictText').textContent = a.verdictText;
+        document.getElementById('purseUtilizationPct').textContent = `${a.utilizationPct.toFixed(1)}% of Purse`;
+
+        const bar = document.getElementById('purseUtilizationBar');
+        bar.style.width = `${Math.min(100, a.utilizationPct).toFixed(1)}%`;
+        bar.className = `h-full rounded-full transition-all duration-200 ${a.barClass}`;
+
+        document.getElementById('p1ReferencePill').textContent = fmtCr(a.p1Bid);
+        const rivalsContainer = document.getElementById('outbidRivalsList');
+        if (a.rivalsThatOutbid.length === 0) {
+          rivalsContainer.innerHTML = `
+            <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 w-full">
+              No rival franchise holds a higher modelled single-player headroom than ${fmtCr(a.p1Bid)}.
+            </div>
+          `;
+        } else {
+          rivalsContainer.innerHTML = a.rivalsThatOutbid.map(r => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 tabular-nums">
+              ${getTeamLogoSvg(r.id, 'w-4 h-4')}
+              <span>${r.id}</span>
+              <span class="font-mono text-[11px] text-amber-700">(${fmtCr(r.maxSingleBid)})</span>
+            </span>
+          `).join('');
+        }
+      }
+
+      // Render Illustrative Bidding-War Scenario Simulator
+      function renderWarSimulator() {
+        const teamSelect = document.getElementById('warTeamSelect');
+        if (teamSelect.options.length === 0) {
+          teamSelect.innerHTML = FRANCHISES.map(t => `<option value="${t.id}">${t.id} — ${t.name}</option>`).join('');
+        }
+        teamSelect.value = state.warTeamId;
+
+        const playerSelect = document.getElementById('warPlayerSelect');
+        if (playerSelect.options.length === 0) {
+          playerSelect.innerHTML = OFFICIAL_PLAYER_POOL.map(p =>
+            `<option value="${p.id}">${escapeHtml(p.name)} (${p.isOS ? 'OS' : 'IND'} ${p.primaryRole})</option>`
+          ).join('');
+        }
+        playerSelect.value = state.warPlayerId;
+
+        const warTeam = enrichFranchise(FRANCHISES.find(t => t.id === state.warTeamId) || FRANCHISES[0]);
+        const warPlayer = getPlayerById(state.warPlayerId);
+
+        const slider = document.getElementById('warCeilingSlider');
+        const minReserve = warPlayer.reservePrice;
+        slider.min = minReserve.toFixed(2);
+        slider.max = Math.max(minReserve + 0.50, warTeam.maxSingleBid).toFixed(2);
+        if (state.warCeiling < minReserve) state.warCeiling = minReserve;
+        if (state.warCeiling > parseFloat(slider.max)) state.warCeiling = parseFloat(slider.max);
+        slider.value = state.warCeiling.toFixed(2);
+
+        document.getElementById('warCeilingDisplay').textContent = fmtCr(state.warCeiling);
+        document.getElementById('warTeamMaxHint').textContent = `Your Modelled Headroom: ${fmtCr(warTeam.maxSingleBid)}`;
+
+        const roundsEl = document.getElementById('warRoundsContainer');
+        if (state.warRounds.length === 0) {
+          roundsEl.innerHTML = `<div class="text-slate-400 italic py-4 text-center">Select a franchise, official player, and ceiling bid, then click "Simulate Bidding Escalation".</div>`;
+          document.getElementById('warWinnerLabel').textContent = 'Ready to simulate';
+        } else {
+          roundsEl.innerHTML = state.warRounds.map(r => `
+            <div class="animate-bid-round flex items-center justify-between bg-slate-900 border ${r.isUser ? 'border-amber-500/40' : 'border-slate-800'} rounded-xl px-3 py-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">R${r.round}</span>
+                ${getTeamLogoSvg(r.teamId, 'w-5 h-5')}
+                <span class="font-bold ${r.isUser ? 'text-amber-400' : 'text-white'}">${r.teamId}</span>
+                <span class="text-[11px] text-slate-400">${r.note}</span>
+              </div>
+              <span class="font-mono font-extrabold ${r.isUser ? 'text-amber-400' : 'text-emerald-400'}">${fmtCr(r.bid)}</span>
+            </div>
+          `).join('');
+          document.getElementById('warWinnerLabel').textContent = state.warWinner;
+        }
+      }
+
+      function executeWarSimulation() {
+        setActiveSection('warHeatmapSection');
+        const warTeam = enrichFranchise(FRANCHISES.find(t => t.id === state.warTeamId) || FRANCHISES[0]);
+        const player = getPlayerById(state.warPlayerId);
+
+        const eligible = warPlayerEligible(warTeam, player);
+        if (!eligible) {
+          state.warRounds = [{
+            round: 1,
+            teamId: warTeam.id,
+            bid: player.reservePrice,
+            isUser: true,
+            note: `Cannot enter (${warTeam.id} has 0 open ${player.isOS ? 'OS' : 'IND'} slots)`
+          }];
+          state.warWinner = 'Ineligible — Slot Capped';
+          renderWarSimulator();
+          return;
+        }
+
+        const rivals = getEnrichedFranchises()
+          .filter(t => t.id !== warTeam.id && warPlayerEligible(t, player) && t.maxSingleBid >= player.reservePrice)
+          .map(t => {
+            const roleFit = t.preferredRoles.includes(player.roleKey) ? 1.15 : 0.85;
+            const targetCap = Math.min(t.maxSingleBid, +(player.estMax * roleFit).toFixed(2));
+            return { ...t, targetCap };
+          })
+          .filter(t => t.targetCap >= player.reservePrice)
+          .sort((a, b) => b.targetCap - a.targetCap)
+          .slice(0, 3);
+
+        const rounds = [];
+        let currentBid = player.reservePrice;
+        let roundNum = 1;
+        let lastBidder = warTeam.id;
+
+        rounds.push({
+          round: roundNum++,
+          teamId: warTeam.id,
+          bid: currentBid,
+          isUser: true,
+          note: 'Opens at official reserve price'
+        });
+
+        let activeContest = true;
+        while (activeContest && roundNum <= 14) {
+          activeContest = false;
+          const step = currentBid < 2 ? 0.25 : currentBid < 5 ? 0.50 : 0.75;
+
+          for (const rival of rivals) {
+            const nextBid = +(currentBid + step).toFixed(2);
+            if (nextBid <= rival.targetCap) {
+              currentBid = nextBid;
+              lastBidder = rival.id;
+              rounds.push({
+                round: roundNum++,
+                teamId: rival.id,
+                bid: currentBid,
+                isUser: false,
+                note: 'Rival raises paddle'
+              });
+              activeContest = true;
+
+              const userCounter = +(currentBid + step).toFixed(2);
+              if (userCounter <= state.warCeiling) {
+                currentBid = userCounter;
+                lastBidder = warTeam.id;
+                rounds.push({
+                  round: roundNum++,
+                  teamId: warTeam.id,
+                  bid: currentBid,
+                  isUser: true,
+                  note: 'Counter-bid within ceiling'
+                });
+              } else {
+                rounds.push({
+                  round: roundNum++,
+                  teamId: warTeam.id,
+                  bid: state.warCeiling,
+                  isUser: true,
+                  note: 'Walks away (ceiling reached)'
+                });
+                activeContest = false;
+                break;
+              }
+            }
+          }
+        }
+
+        state.warRounds = [];
+        state.warWinner = `${lastBidder} wins at ${fmtCr(currentBid)}`;
+        renderWarSimulator();
+
+        rounds.forEach((r, idx) => {
+          setTimeout(() => {
+            state.warRounds.push(r);
+            renderWarSimulator();
+          }, idx * 140);
+        });
+      }
+
+      function warPlayerEligible(team, player) {
+        return player.isOS ? team.openOS > 0 : team.openIND > 0;
+      }
+
+      // Render Competition Pressure Index Heatmap
+      function renderBiddingHeatmap() {
+        const roleKey = state.heatmapRole;
+        const isOSRole = roleKey.startsWith('os_');
+        const teams = getEnrichedFranchises();
+
+        const scored = teams.map(t => {
+          const hasSlot = isOSRole ? t.openOS > 0 : t.openIND > 0;
+          if (!hasSlot) {
+            return { ...t, intensity: 0, label: 'Slot-Capped (0 Open)' };
+          }
+          const roleBonus = t.preferredRoles.includes(roleKey) ? 22 : 0;
+          const slotUrgency = isOSRole ? t.openOS * 4 : t.openIND * 2.5;
+          const raw = Math.round(t.aggressionScore * 0.55 + roleBonus + slotUrgency);
+          const intensity = Math.max(5, Math.min(99, raw));
+          const label = intensity >= 70 ? 'High Pressure' : intensity >= 45 ? 'Moderate' : 'Low Pressure';
+          return { ...t, intensity, label };
+        }).sort((a, b) => b.intensity - a.intensity);
+
+        const grid = document.getElementById('biddingHeatmapGrid');
+        grid.innerHTML = scored.map(t => {
+          let cellStyle = 'bg-slate-100 border-slate-200 text-slate-500';
+          let pillStyle = 'bg-slate-200 text-slate-600';
+          if (t.intensity >= 70) {
+            cellStyle = 'bg-rose-50/90 border-rose-200 text-rose-950';
+            pillStyle = 'bg-rose-600 text-white';
+          } else if (t.intensity >= 45) {
+            cellStyle = 'bg-amber-50/90 border-amber-200 text-amber-950';
+            pillStyle = 'bg-amber-500 text-slate-950';
+          } else if (t.intensity > 0) {
+            cellStyle = 'bg-emerald-50/90 border-emerald-200 text-emerald-950';
+            pillStyle = 'bg-emerald-600 text-white';
+          }
+
+          return `
+            <div class="rounded-xl border p-3 flex items-center justify-between gap-2 ${cellStyle}">
+              <div class="flex items-center gap-2.5">
+                ${getTeamLogoSvg(t.id, 'w-6 h-6')}
+                <div>
+                  <div class="text-xs font-extrabold">${t.id} <span class="font-normal opacity-75">(${fmtCr(t.purse)})</span></div>
+                  <div class="text-[11px] opacity-80">${t.label}</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg ${pillStyle}">
+                ${t.intensity === 0 ? 'N/A' : `${t.intensity}/100`}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render General Manager Challenge Mode
+      function renderGmChallenge() {
+        const mission = GM_MISSIONS[state.gmMissionId] || GM_MISSIONS.CSK;
+        const draftedPlayers = state.gmDraftIds.map(getPlayerById);
+        const totalSpent = +draftedPlayers.reduce((sum, p) => sum + getMidEstimate(p), 0).toFixed(2);
+        const remainingBudget = +(mission.budget - totalSpent).toFixed(2);
+        const osCount = draftedPlayers.filter(p => p.isOS).length;
+        const fastBowlerCount = draftedPlayers.filter(p => p.isFastBowler).length;
+        const middleOrderCount = draftedPlayers.filter(p => p.isMiddleOrder).length;
+
+        document.getElementById('gmMissionBriefCard').innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              ${getTeamLogoSvg(mission.teamId, 'w-8 h-8')}
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(mission.title)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(mission.subtitle)}</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-center tabular-nums">
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Purse Cap</div>
+              <div class="font-mono text-xs font-extrabold text-slate-900 mt-0.5">${fmtCr(mission.budget)}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Target Slots</div>
+              <div class="font-mono text-xs font-extrabold text-slate-900 mt-0.5">${draftedPlayers.length} / ${mission.targetSlots}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[10px] text-slate-500 uppercase font-bold">OS Cap</div>
+              <div class="font-mono text-xs font-extrabold text-slate-900 mt-0.5">${osCount} / ${mission.maxOS}</div>
+            </div>
+          </div>
+        `;
+
+        const rules = [
+          { label: `Within Purse Cap (${fmtCr(mission.budget)})`, pass: totalSpent <= mission.budget && draftedPlayers.length > 0, pts: 20 },
+          { label: `Fill Exact Slot Target (${mission.targetSlots} players)`, pass: draftedPlayers.length === mission.targetSlots, pts: 20 },
+          { label: `Overseas Quota (${mission.reqOS} OS, max ${mission.maxOS})`, pass: osCount === mission.reqOS, pts: 15 },
+          { label: `Fast Bowling Requirement (≥ ${mission.reqFastBowlers})`, pass: fastBowlerCount >= mission.reqFastBowlers, pts: 15 },
+          { label: `Middle-Order Depth (≥ ${mission.reqMiddleOrder})`, pass: middleOrderCount >= mission.reqMiddleOrder, pts: 10 }
+        ];
+
+        let score = rules.reduce((acc, r) => acc + (r.pass ? r.pts : 0), 0);
+        if (totalSpent <= mission.budget && remainingBudget >= mission.minBuffer && draftedPlayers.length > 0) {
+          score += Math.min(20, Math.round((remainingBudget / mission.budget) * 60));
+        }
+        if (totalSpent > mission.budget) {
+          score = Math.max(0, score - 25);
+        }
+        score = Math.min(100, Math.max(0, score));
+
+        document.getElementById('gmSuccessScore').innerHTML = `${score}<span class="text-base text-slate-400">/100</span>`;
+        document.getElementById('gmScoreBar').style.width = `${score}%`;
+        document.getElementById('gmScoreBadge').textContent =
+          totalSpent > mission.budget
+            ? 'Over Budget — Remove or swap a high-cost pick'
+            : score >= 85
+              ? 'All Constraints Met — Strong Buffer Discipline'
+              : 'In Progress — Complete remaining checklist rules';
+
+        document.getElementById('gmChecklistContainer').innerHTML = rules.map(r => `
+          <div class="flex items-center justify-between">
+            <span class="${r.pass ? 'text-emerald-300' : 'text-slate-400'}">
+              ${r.pass ? '&#10003;' : '&#9675;'} ${escapeHtml(r.label)}
+            </span>
+            <span class="font-mono text-[11px] ${r.pass ? 'text-emerald-400 font-bold' : 'text-slate-500'}">+${r.pts} pts</span>
+          </div>
+        `).join('');
+
+        document.getElementById('gmDraftBudgetSummary').textContent =
+          `${fmtCr(totalSpent)} / ${fmtCr(mission.budget)} Used (${remainingBudget >= 0 ? `${fmtCr(remainingBudget)} left` : 'OVER'})`;
+
+        const marketGrid = document.getElementById('gmMarketGrid');
+        marketGrid.innerHTML = OFFICIAL_PLAYER_POOL.map(p => {
+          const isDrafted = state.gmDraftIds.includes(p.id);
+          const midVal = getMidEstimate(p);
+          return `
+            <div class="p-2.5 rounded-xl border ${isDrafted ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-900">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-slate-500">${p.isOS ? 'OS' : 'IND'} &bull; ${escapeHtml(p.primaryRole)} &bull; <span class="font-mono font-semibold text-slate-700">${fmtCr(midVal)}</span></div>
+              </div>
+              <button type="button" data-gm-toggle="${p.id}"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  isDrafted
+                    ? 'bg-rose-100 hover:bg-rose-200 text-rose-800'
+                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                }">
+                ${isDrafted ? 'Remove' : '+ Draft'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        marketGrid.querySelectorAll('button[data-gm-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-gm-toggle');
+            const exists = state.gmDraftIds.includes(pid);
+            if (exists) {
+              state.gmDraftIds = state.gmDraftIds.filter(x => x !== pid);
+            } else {
+              if (state.gmDraftIds.length >= mission.targetSlots) {
+                showToast(`Slot limit (${mission.targetSlots}) reached. Remove a player first.`, true);
+                return;
+              }
+              state.gmDraftIds.push(pid);
+            }
+            renderGmChallenge();
+          });
+        });
+
+        const draftedList = document.getElementById('gmDraftedList');
+        if (draftedPlayers.length === 0) {
+          draftedList.innerHTML = `<span class="text-xs text-slate-400 italic">No players drafted yet. Click "+ Draft" above to build your class.</span>`;
+        } else {
+          draftedList.innerHTML = draftedPlayers.map(p => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800">
+              <span>${escapeHtml(p.name)}</span>
+              <span class="font-mono text-[11px] text-amber-700">(${fmtCr(getMidEstimate(p))})</span>
+            </span>
+          `).join('');
+        }
+      }
+
+      // Render Trade-Off Debates
+      function renderDebateSection() {
+        const d = DEBATES[state.debateIndex] || DEBATES[0];
+        const userChoice = state.userVotes[d.id];
+        const votesA = d.votesA + (userChoice === 'A' ? 1 : 0);
+        const votesB = d.votesB + (userChoice === 'B' ? 1 : 0);
+        const total = votesA + votesB;
+        const pctA = Math.round((votesA / total) * 100);
+        const pctB = 100 - pctA;
+
+        document.getElementById('debateQuestionTitle').textContent = d.question;
+        document.getElementById('debateContextText').textContent = d.context;
+        document.getElementById('debateTitleA').textContent = d.titleA;
+        document.getElementById('debateDescA').textContent = d.descA;
+        document.getElementById('debateTitleB').textContent = d.titleB;
+        document.getElementById('debateDescB').textContent = d.descB;
+        document.getElementById('debatePctA').textContent = `${pctA}%`;
+        document.getElementById('debatePctB').textContent = `${pctB}%`;
+        document.getElementById('debateTotalVotesLabel').textContent =
+          `Illustrative demo poll (${total.toLocaleString()} sample + local session inputs)`;
+
+        document.getElementById('debateSideACard').className =
+          `rounded-2xl border-2 p-4 space-y-2.5 transition ${userChoice === 'A' ? 'border-amber-500 bg-amber-50/50' : 'border-slate-200'}`;
+        document.getElementById('debateSideBCard').className =
+          `rounded-2xl border-2 p-4 space-y-2.5 transition ${userChoice === 'B' ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200'}`;
+      }
+
+      // Render Share Card Preview
+      function renderShareCard() {
+        const a = getScenarioAnalytics();
+        document.getElementById('shareCardCrest').innerHTML = getTeamLogoSvg(a.team.id, 'w-11 h-11');
+        document.getElementById('shareCardTitle').textContent = `${a.team.id} Auction Plan`;
+        document.getElementById('shareCardArchetype').textContent = `Archetype: ${a.team.archetype}`;
+
+        const pill = document.getElementById('shareCardVerdictPill');
+        pill.textContent = a.status;
+        pill.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${
+          a.status === 'Balanced' || a.status === 'Roster Complete'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : a.status === 'Max-Cap Squeeze'
+              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+              : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+        }`;
+
+        document.getElementById('shareCardTopBid').textContent = fmtCr(a.p1Bid);
+        document.getElementById('shareCardRemPurse').textContent = fmtCr(a.remainingPurse);
+        document.getElementById('shareCardAggression').textContent = `${a.team.aggressionScore} / 100`;
+
+        document.getElementById('shareCardSlotsList').innerHTML = state.slots.map((s, idx) => `
+          <div class="flex items-center justify-between">
+            <span>#${idx + 1} ${escapeHtml(s.label)} <span class="text-slate-400">(${s.isOS ? 'OS' : 'IND'})</span></span>
+            <span class="font-mono font-bold text-white">${fmtCr(s.bid)}</span>
+          </div>
+        `).join('');
+      }
+
+      // Export Executive Scenario Card as High-Res PNG via Native HTML5 Canvas
+      function exportShareCardAsPng() {
+        setActiveSection('debateShareSection');
+        try {
+          const a = getScenarioAnalytics();
+          const canvas = document.createElement('canvas');
+          const scale = 2;
+          const w = 960;
+          const h = 540;
+          canvas.width = w * scale;
+          canvas.height = h * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          // Dark Executive Card Background
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(0, 0, w, h);
+
+          // Top Accent Bar
+          ctx.fillStyle = a.team.color;
+          ctx.fillRect(0, 0, w, 10);
+
+          // Outer Border
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(24, 28, w - 48, h - 56);
+
+          // Team Emblem Circle
+          ctx.fillStyle = a.team.color;
+          ctx.beginPath();
+          ctx.arc(84, 96, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = a.team.accent;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(a.team.id, 84, 102);
+
+          // Header Text
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 13px Inter, sans-serif';
+          ctx.fillText('TATA IPL 2027 MINI-AUCTION SCENARIO SUMMARY', 136, 76);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 30px Inter, sans-serif';
+          ctx.fillText(`${a.team.name} (${a.team.id})`, 136, 110);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 15px Inter, sans-serif';
+          ctx.fillText(`Modelled Archetype: ${a.team.archetype}  •  Starting Purse: ${fmtCr(a.team.purse)}`, 136, 134);
+
+          // Verdict Pill
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(w - 245, 66, 195, 42);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(w - 245, 66, 195, 42);
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(a.status.toUpperCase(), w - 147, 92);
+
+          // 3 KPI Boxes
+          const kpis = [
+            { label: 'PRIORITY #1 BID', val: fmtCr(a.p1Bid), color: '#fbbf24' },
+            { label: 'REMAINING PURSE', val: fmtCr(a.remainingPurse), color: '#ffffff' },
+            { label: 'ANALYST INDEX', val: `${a.team.aggressionScore} / 100`, color: '#38bdf8' }
+          ];
+          kpis.forEach((k, i) => {
+            const bx = 50 + i * 295;
+            const by = 165;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(bx, by, 270, 95);
+            ctx.strokeStyle = '#1e293b';
+            ctx.strokeRect(bx, by, 270, 95);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 12px Inter, sans-serif';
+            ctx.fillText(k.label, bx + 20, by + 32);
+
+            ctx.fillStyle = k.color;
+            ctx.font = '800 28px monospace';
+            ctx.fillText(k.val, bx + 20, by + 70);
+          });
+
+          // Priority Slots Box
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(50, 282, w - 100, 160);
+          ctx.strokeStyle = '#1e293b';
+          ctx.strokeRect(50, 282, w - 100, 160);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.fillText('CONFIGURED PRIORITY BIDS', 72, 310);
+
+          state.slots.forEach((s, idx) => {
+            const sy = 342 + idx * 34;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 16px Inter, sans-serif';
+            ctx.fillText(`#${idx + 1}  ${s.label} (${s.isOS ? 'Overseas' : 'Indian'})`, 72, sy);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '700 16px monospace';
+            ctx.fillText(fmtCr(s.bid), w - 72, sy);
+          });
+
+          // Footer
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 13px Inter, sans-serif';
+          ctx.fillText('Built by Gopi Vikram  •  Scenario Model (Not Official Franchise Plan)', 50, h - 42);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 13px monospace';
+          ctx.fillText('UPDATED 12 DEC 2026', w - 50, h - 42);
+
+          const link = document.createElement('a');
+          link.download = `IPL-2027-${a.team.id}-Auction-Plan.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast(`Exported IPL-2027-${a.team.id}-Auction-Plan.png`);
+        } catch (err) {
+          showToast('PNG export failed in this browser context.', true);
+        }
+      }
+
+      // Select Franchise Action
+      function selectTeam(teamId) {
+        state.selectedTeamId = teamId;
+        state.warTeamId = teamId;
+        const team = getActiveTeam();
+        state.slots = [
+          {
+            label: team.openOS > 0 ? 'Sonny Baker (Bowler)' : 'Avesh Khan (Bowler)',
+            isOS: team.openOS > 0,
+            bid: Math.min(8.50, team.maxSingleBid)
+          }
+        ];
+        if (team.openSlots >= 2 && team.purse >= 4.0) {
+          state.slots.push({
+            label: team.openIND > 0 ? 'Nitish Rana (Batter)' : 'Shamar Springer (All-Rounder)',
+            isOS: team.openIND === 0 && team.openOS >= 2,
+            bid: Math.min(2.75, +(team.maxSingleBid * 0.35).toFixed(2))
+          });
+        }
+        state.assignTargetIndex = 0;
+        render();
+      }
+
+      // Master Render
+      function render() {
+        const team = getActiveTeam();
+        normalizeSlotsForTeam(team);
+        renderLeagueKpis();
+        renderIntelligenceHub();
+        renderLeagueComparison();
+        renderFranchisePillsAndStrategy();
+        renderSamplePool();
+        renderAcquisitionEngine();
+        renderPrioritySlots();
+        renderAnalytics();
+        renderWarSimulator();
+        renderBiddingHeatmap();
+        renderGmChallenge();
+        renderDebateSection();
+        renderShareCard();
+        updateDynamicSubHeadings();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.nav-tab-btn').forEach(link => {
+        link.addEventListener('click', () => {
+          const sec = link.getAttribute('data-nav-section');
+          if (sec) {
+            setActiveSection(sec);
+            if (sec === 'methodologySection') {
+              const methEl = document.getElementById('methodologySection');
+              if (methEl) methEl.open = true;
+            }
+          }
+        });
+      });
+
+      // Highlight section sub-heading when clicking anywhere inside a section card
+      Object.keys(SECTION_META).forEach(secId => {
+        const secEl = document.getElementById(secId);
+        if (secEl) {
+          secEl.addEventListener('click', () => {
+            if (state.activeSection !== secId) {
+              setActiveSection(secId);
+            }
+          });
+        }
+      });
+
+      document.getElementById('sortMetricSelect').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        setActiveSection('intelligenceHubSection');
+        renderLeagueComparison();
+        updateDynamicSubHeadings();
+      });
+
+      document.querySelectorAll('.slot-target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-slot-target'));
+          if (idx < state.slots.length) {
+            state.assignTargetIndex = idx;
+            renderSamplePool();
+          }
+        });
+      });
+
+      document.getElementById('poolSearchInput').addEventListener('input', e => {
+        state.poolSearch = e.target.value;
+        renderSamplePool();
+      });
+
+      document.getElementById('clearPoolSearchBtn').addEventListener('click', () => {
+        state.poolSearch = '';
+        document.getElementById('poolSearchInput').value = '';
+        renderSamplePool();
+      });
+
+      document.querySelectorAll('.pool-role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.poolRoleFilter = btn.getAttribute('data-role-filter');
+          renderSamplePool();
+        });
+      });
+
+      document.querySelectorAll('.pool-origin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.poolOriginFilter = btn.getAttribute('data-origin-filter');
+          renderSamplePool();
+        });
+      });
+
+      document.getElementById('acqPlayerSelect').addEventListener('change', e => {
+        state.acqPlayerId = e.target.value;
+        const p = getPlayerById(state.acqPlayerId);
+        state.acqAssumedPrice = getMidEstimate(p);
+        renderAcquisitionEngine();
+      });
+
+      document.getElementById('acqAssumedPriceSlider').addEventListener('input', e => {
+        state.acqAssumedPrice = parseFloat(e.target.value);
+        renderAcquisitionEngine();
+      });
+
+      document.getElementById('addSlotBtn').addEventListener('click', () => {
+        const team = getActiveTeam();
+        const maxSlots = Math.min(MAX_CONFIGURABLE_SLOTS, team.openSlots);
+        if (state.slots.length >= maxSlots) return;
+        const usedOS = state.slots.filter(s => s.isOS).length;
+        state.slots.push({
+          label: `Priority Target #${state.slots.length + 1}`,
+          isOS: usedOS < team.openOS,
+          bid: MIN_RESERVE_ASSUMPTION
+        });
+        render();
+      });
+
+      document.getElementById('removeSlotBtn').addEventListener('click', () => {
+        if (state.slots.length <= 1) return;
+        state.slots.pop();
+        if (state.assignTargetIndex >= state.slots.length) {
+          state.assignTargetIndex = state.slots.length - 1;
+        }
+        render();
+      });
+
+      document.getElementById('resetTeamBtn').addEventListener('click', () => {
+        selectTeam(state.selectedTeamId);
+        showToast(`Reset ${state.selectedTeamId} bid slots.`);
+      });
+
+      // Verified Clipboard Copy (Navigator API + Legacy Fallback)
+      document.getElementById('copySnapshotBtn').addEventListener('click', async () => {
+        const a = getScenarioAnalytics();
+        const slotLines = state.slots
+          .map((s, i) => `  • Priority #${i + 1} (${s.isOS ? 'OS' : 'IND'}): ${s.label} — ${fmtCr(s.bid)}`)
+          .join('\n');
+
+        const text = [
+          `TATA IPL 2027 Mini-Auction Scenario — ${a.team.name} (${a.team.id})`,
+          `Modelled Archetype: ${a.team.archetype} | Purse Leverage: ${a.team.aggressionScore}/100`,
+          `Pre-Auction Purse: ${fmtCr(a.team.purse)} (${a.team.openSlots} open: ${a.team.openIND} IND, ${a.team.openOS} OS)`,
+          slotLines,
+          `Remaining Purse: ${fmtCr(a.remainingPurse)} across ${a.unfilledTotal} unfilled slots (${a.unfilledTotal > 0 ? fmtCr(a.postAvgSlot) + '/slot' : 'Full'})`,
+          `Verdict: ${a.status} — ${a.verdictText}`,
+          `Note: Scenario model based on 25 Nov 2026 BCCI purse register & ₹0.30 Cr/slot reserve assumption.`
+        ].join('\n');
+
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (e) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (e) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          showToast('Scenario summary copied to clipboard.');
+        } else {
+          showToast('Unable to copy automatically — please copy from the card.', true);
+        }
+      });
+
+      document.getElementById('warTeamSelect').addEventListener('change', e => {
+        state.warTeamId = e.target.value;
+        state.warRounds = [];
+        setActiveSection('warHeatmapSection');
+        renderWarSimulator();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('warPlayerSelect').addEventListener('change', e => {
+        state.warPlayerId = e.target.value;
+        const p = getPlayerById(state.warPlayerId);
+        state.warCeiling = getMidEstimate(p);
+        state.warRounds = [];
+        setActiveSection('warHeatmapSection');
+        renderWarSimulator();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('warCeilingSlider').addEventListener('input', e => {
+        state.warCeiling = parseFloat(e.target.value);
+        setActiveSection('warHeatmapSection');
+        renderWarSimulator();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('runWarSimBtn').addEventListener('click', executeWarSimulation);
+
+      document.getElementById('heatmapRoleSelect').addEventListener('change', e => {
+        state.heatmapRole = e.target.value;
+        setActiveSection('warHeatmapSection');
+        renderBiddingHeatmap();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('gmMissionSelect').addEventListener('change', e => {
+        state.gmMissionId = e.target.value;
+        state.gmDraftIds = [];
+        setActiveSection('gmChallengeSection');
+        renderGmChallenge();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('gmClearDraftBtn').addEventListener('click', () => {
+        state.gmDraftIds = [];
+        setActiveSection('gmChallengeSection');
+        renderGmChallenge();
+      });
+
+      document.getElementById('debateTopicSelect').addEventListener('change', e => {
+        state.debateIndex = Number(e.target.value);
+        setActiveSection('debateShareSection');
+        renderDebateSection();
+        updateDynamicSubHeadings();
+      });
+
+      document.getElementById('voteDebateABtn').addEventListener('click', () => {
+        const d = DEBATES[state.debateIndex];
+        state.userVotes[d.id] = 'A';
+        setActiveSection('debateShareSection');
+        renderDebateSection();
+      });
+
+      document.getElementById('voteDebateBBtn').addEventListener('click', () => {
+        const d = DEBATES[state.debateIndex];
+        state.userVotes[d.id] = 'B';
+        setActiveSection('debateShareSection');
+        renderDebateSection();
+      });
+
+      document.getElementById('loadDebateScenarioBtn').addEventListener('click', () => {
+        const d = DEBATES[state.debateIndex];
+        const choice = state.userVotes[d.id] || 'A';
+        const preset = choice === 'B' ? d.presetB : d.presetA;
+        state.selectedTeamId = preset.teamId;
+        state.warTeamId = preset.teamId;
+        state.slots = preset.slots.map(s => ({ ...s }));
+        state.assignTargetIndex = 0;
+        render();
+        setActiveSection('simulatorSection');
+        document.getElementById('simulatorSection').scrollIntoView({ behavior: 'smooth' });
+        showToast(`Loaded ${preset.teamId} Option ${choice} example scenario into Bid Planner.`);
+      });
+
+      document.getElementById('exportPngBtn').addEventListener('click', exportShareCardAsPng);
+
+      // Initialize
+      render();
+    })();
+  </script>
+</body>
+</html>
